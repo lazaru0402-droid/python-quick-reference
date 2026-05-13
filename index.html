@@ -1,0 +1,2023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Python 速查</title>
+  <style>
+    :root {
+      --bg: #0d1110;
+      --panel: #151b18;
+      --panel-2: #19211d;
+      --line: #2a3630;
+      --muted: #819088;
+      --text: #edf4f0;
+      --sub: #b8c5bf;
+      --concept: #42b883;
+      --pattern: #d28a4d;
+      --shadow: 0 18px 60px rgba(0, 0, 0, .34);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(66, 184, 131, .08), transparent 260px),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1328px, calc(100vw - 64px));
+      margin: 0 auto;
+      padding: 26px 0 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .tagline, .count {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .search {
+      width: 100%;
+      height: 48px;
+      padding: 0 114px 0 18px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(21, 27, 24, .96);
+      outline: none;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset;
+    }
+
+    .search::placeholder {
+      color: #74827b;
+    }
+
+    .shortcut {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      color: #a9d8c4;
+      background: #193127;
+      border: 1px solid #24513d;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 0 0 12px;
+    }
+
+    .section-head + .grid {
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px 14px;
+    }
+
+    .card {
+      min-height: 88px;
+      width: 100%;
+      padding: 11px 12px 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: inherit;
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .16s ease, transform .16s ease, background .16s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: var(--accent);
+    }
+
+    .card:hover {
+      background: var(--panel-2);
+      border-color: color-mix(in srgb, var(--accent), #ffffff 18%);
+      transform: translateY(-1px);
+    }
+
+    .concept { --accent: var(--concept); }
+    .pattern { --accent: var(--pattern); }
+
+    .card-title {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .zh {
+      color: #f0f6f2;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .en {
+      color: #8ea29a;
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rule {
+      height: 1px;
+      margin: 7px 0 8px;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--accent), transparent 20%), transparent);
+      opacity: .7;
+    }
+
+    .desc {
+      margin-bottom: 7px;
+      color: var(--sub);
+      font-size: 12px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hint {
+      color: #76857e;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty {
+      display: none;
+      padding: 22px;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(21, 27, 24, .62);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(0, 0, 0, .42);
+      z-index: 10;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(900px, 100vw);
+      height: 100%;
+      padding: 24px;
+      background: #111713;
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      overflow: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .drawer-title {
+      margin: 0 0 7px;
+      font-size: 24px;
+      letter-spacing: 0;
+      color: #7ee2b8;
+    }
+
+    .drawer-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .block {
+      margin-top: 16px;
+    }
+
+    .block h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #d7e2dc;
+    }
+
+    .codebox {
+      position: relative;
+      margin: 0;
+      padding: 14px;
+      border: 1px solid #26342e;
+      border-radius: 8px;
+      background: #0a0f0d;
+      overflow: auto;
+    }
+
+    code {
+      color: #dce8e2;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .tok-keyword { color: #ff7b72; }
+    .tok-builtin { color: #d2a8ff; }
+    .tok-string { color: #a5d6ff; }
+    .tok-number { color: #79c0ff; }
+    .tok-comment { color: #8b949e; font-style: italic; }
+    .tok-decorator { color: #ffa657; }
+    .tok-operator { color: #ffdf5d; }
+
+    .copy {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: 1px solid #2c4338;
+      border-radius: 6px;
+      background: #15251e;
+      color: #b8decf;
+      padding: 4px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .notes {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .drawer-layout {
+      display: grid;
+      grid-template-columns: 164px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .toc {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(21, 27, 24, .72);
+    }
+
+    .toc a {
+      color: #91a099;
+      text-decoration: none;
+      font-size: 12px;
+      line-height: 1.25;
+      padding: 7px 8px;
+      border-radius: 6px;
+    }
+
+    .toc a:hover {
+      color: var(--text);
+      background: #1b2621;
+    }
+
+    .drawer-body {
+      min-width: 0;
+    }
+
+    .detail-section {
+      scroll-margin-top: 12px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .detail-section h3 {
+      margin: 0 0 12px;
+      color: #7ee2b8;
+      font-size: 15px;
+    }
+
+    .formula {
+      margin-bottom: 14px;
+    }
+
+    .formula-title {
+      margin-bottom: 7px;
+      color: #cfdad5;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .explain {
+      margin: 7px 0 0;
+      color: var(--sub);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .mistake {
+      margin: 8px 0 0;
+      padding: 0;
+      color: #9b8d7c;
+      background: transparent;
+      border: 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1180px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: calc(100vw - 28px);
+        padding-top: 20px;
+      }
+      .topbar, .brand, .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search { padding-right: 18px; }
+      .shortcut { display: none; }
+      .drawer { padding: 18px; }
+      .drawer-layout { grid-template-columns: 1fr; }
+      .toc { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Python 速查</h1>
+        <div class="tagline">忘了格式时，10 秒找回写法</div>
+      </div>
+      <div class="count" id="countText">31 张卡片</div>
+    </header>
+
+    <div class="search-wrap">
+      <input class="search" id="searchInput" type="search" placeholder="搜索：字典遍历 / 读取文件 / 推导式 / try except / f-string" autocomplete="off" />
+      <span class="shortcut">Ctrl K</span>
+    </div>
+
+    <section>
+      <div class="section-head">
+        <h2>对象与概念</h2>
+      </div>
+      <div class="grid" id="conceptGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>常用写法</h2>
+      </div>
+      <div class="grid" id="patternGrid"></div>
+    </section>
+
+    <div class="empty" id="emptyState">没有找到匹配内容，试试更口语的关键词。</div>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="drawerTitle"></h2>
+          <div class="drawer-meta" id="drawerMeta"></div>
+        </div>
+        <button class="close" id="closeDrawer" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="drawer-layout">
+        <nav class="toc" id="drawerToc" aria-label="详情目录"></nav>
+        <div class="drawer-body">
+          <div class="block" id="core">
+            <h3>核心模板</h3>
+            <pre class="codebox"><button class="copy" id="copyCode" type="button">复制</button><code id="drawerCode"></code></pre>
+          </div>
+          <div class="block" id="notes">
+            <h3>记忆点</h3>
+            <ul class="notes" id="drawerNotes"></ul>
+          </div>
+          <div id="drawerContent"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const cards = [
+      ["concept", "字符串", "str", "切片、替换、分割、格式化", "split · replace · join", `text = "hello, python"\ntext.split(", ")\ntext.replace("python", "world")`, ["字符串方法通常返回新字符串，不会修改原字符串。", "查拼接优先看 f-string。"], "字符串 文本 切片 替换 分割 拼接 格式化"],
+      ["concept", "数字", "number", "取整、四舍五入、随机数", "int · float · round", `round(3.14159, 2)\nint("42")\nfloat("3.14")`, ["round(x, 2) 保留两位小数。", "字符串转数字前要确认内容可转换。"], "数字 整数 小数 四舍五入 随机"],
+      ["concept", "列表", "list", "增删改查、排序、切片", "append · pop · sort", `items = [1, 2, 3]\nitems.append(4)\nitems[0]\nitems[1:3]`, ["append 是原地修改。", "sorted(items) 返回新列表。"], "列表 数组 增删改查 排序 切片"],
+      ["concept", "元组", "tuple", "不可变序列、解包", "(1,) · tuple()", `point = (3, 4)\nx, y = point\nsingle = (1,)`, ["单元素元组必须有逗号。", "元组不可变，适合固定结构。"], "元组 不可变 解包 单元素"],
+      ["concept", "字典", "dict", "键值对、遍历、合并", "get · items · update", `user = {"name": "Ada"}\nuser.get("age", 0)\nfor key, value in user.items():\n    print(key, value)`, ["get 可避免 KeyError。", "items() 同时拿 key 和 value。"], "字典 键值 key value 遍历 合并"],
+      ["concept", "集合", "set", "去重、交并差", "add · union · &", `tags = {"py", "web"}\ntags.add("data")\nunique = set([1, 1, 2])`, ["集合无序，不适合按位置取值。", "常用于去重和集合运算。"], "集合 去重 交集 并集 差集"],
+      ["concept", "函数", "def", "参数、返回值、默认值", "*args · **kwargs", `def greet(name, prefix="Hi"):\n    return f"{prefix}, {name}"`, ["默认参数写在必填参数后面。", "return 决定函数输出。"], "函数 参数 返回值 默认参数"],
+      ["concept", "类", "class", "初始化、属性、方法", "__init__ · self", `class User:\n    def __init__(self, name):\n        self.name = name\n\n    def hello(self):\n        return f"Hi, {self.name}"`, ["实例方法第一个参数通常是 self。", "__init__ 用来初始化对象。"], "类 对象 self 初始化 方法 属性"],
+      ["concept", "文件", "file", "读取、写入、路径", "open · pathlib", `from pathlib import Path\ntext = Path("note.txt").read_text(encoding="utf-8")\nPath("out.txt").write_text(text, encoding="utf-8")`, ["简单读写可优先用 pathlib。", "中文文件注意 encoding。"], "文件 读取 写入 路径 txt"],
+      ["concept", "异常", "error", "捕获错误、定位原因", "try · except · raise", `try:\n    value = int(text)\nexcept ValueError:\n    value = 0`, ["只捕获你能处理的错误。", "except 太宽会隐藏真实问题。"], "异常 错误 报错 try except"],
+      ["concept", "模块", "import", "导入、别名、包结构", "from · as · pip", `import math\nfrom pathlib import Path\nimport pandas as pd`, ["as 用于常见别名。", "ModuleNotFoundError 通常需要安装包。"], "模块 导入 import from as pip"],
+      ["concept", "数据文件", "JSON/CSV", "结构化数据读写", "json · csv", `import json\nwith open("data.json", encoding="utf-8") as f:\n    data = json.load(f)`, ["JSON 用 load/loads 区分文件和字符串。", "CSV 适合表格数据。"], "json csv 数据文件 表格"],
+      ["concept", "日期时间", "datetime", "当前时间、格式转换", "now · strftime", `from datetime import datetime\nnow = datetime.now()\ntext = now.strftime("%Y-%m-%d")`, ["strftime 是时间转字符串。", "strptime 是字符串转时间。"], "日期 时间 datetime 格式化"],
+      ["concept", "正则", "re", "匹配、提取、替换", "match · search · findall", `import re\nresult = re.findall(r"\\d+", "A12 B34")`, ["findall 返回所有匹配。", "正则字符串常用 r\"...\"。"], "正则 匹配 提取 替换 re"],
+      ["concept", "环境", "venv/pip", "安装包、虚拟环境", "pip install · venv", `python -m venv .venv\npip install requests`, ["不同项目建议使用独立虚拟环境。", "pip 安装的是第三方包。"], "环境 虚拟环境 安装包 pip venv"],
+      ["pattern", "遍历", "for", "列表、字典、带索引", "for x in items:", `for item in items:\n    print(item)\n\nfor index, item in enumerate(items):\n    print(index, item)`, ["enumerate 用于同时拿索引和值。", "字典遍历 key/value 用 items()。"], "遍历 循环 for enumerate"],
+      ["pattern", "条件判断", "if", "多分支、空值判断", "if / elif / else", `if score >= 90:\n    level = "A"\nelif score >= 60:\n    level = "B"\nelse:\n    level = "C"`, ["elif 可写多个。", "空列表、空字符串、None 都可用于条件判断。"], "条件 判断 if elif else"],
+      ["pattern", "推导式", "comprehension", "一行生成新集合", "[x for x in xs if ok]", `squares = [x * x for x in nums if x > 0]\nname_map = {u["id"]: u["name"] for u in users}`, ["if 条件写在 for 后面。", "太复杂时改回普通 for 循环。"], "推导式 列表推导式 字典推导式 一行 for"],
+      ["pattern", "切片", "slice", "截取、反转、步长", "items[start:end:step]", `items[1:4]\nitems[:3]\nitems[::-1]`, ["左闭右开，不包含 end。", "[::-1] 常用于反转。"], "切片 截取 反转 步长"],
+      ["pattern", "解包", "unpack", "多个变量接收数据", "a, b = pair", `a, b = pair\nfirst, *middle, last = items`, ["变量数量要匹配，除非使用 * 收集。", "常用于元组、列表、函数返回值。"], "解包 多变量 星号"],
+      ["pattern", "排序", "sort", "按值、按字段、倒序", "sorted(xs, key=...)", `users = sorted(users, key=lambda u: u["age"])\nnums.sort(reverse=True)`, ["sorted 返回新列表。", "list.sort 原地修改。"], "排序 sort sorted key reverse"],
+      ["pattern", "去重", "unique", "普通去重、保序去重", "list(dict.fromkeys(xs))", `unique = list(set(items))\nordered_unique = list(dict.fromkeys(items))`, ["set 去重不保序。", "dict.fromkeys 可保留首次出现顺序。"], "去重 唯一 unique 保序"],
+      ["pattern", "嵌套访问", "nested", "多层列表/字典取值", "data[\"user\"][\"name\"]", `name = data["user"]["name"]\nfirst = rows[0]["title"]`, ["嵌套取值容易 KeyError。", "不确定存在时分层使用 get。"], "嵌套 多层 字典 列表 取值"],
+      ["pattern", "类型转换", "cast", "字符串、数字、集合互转", "int() · str() · list()", `age = int("18")\ntext = str(42)\nitems = list(values)`, ["转换前确认格式合法。", "list/set/dict 可在容器间转换。"], "类型转换 转数字 转字符串 cast"],
+      ["pattern", "格式化", "f-string", "变量拼接、数字格式", "f\"{name}: {score}\"", `name = "Ada"\nscore = 98.5\ntext = f"{name}: {score:.1f}"`, ["花括号里放变量或表达式。", ":.1f 表示保留一位小数。"], "格式化 f-string 字符串拼接"],
+      ["pattern", "上下文", "with", "自动关闭文件/资源", "with open(...) as f:", `with open("note.txt", "r", encoding="utf-8") as f:\n    text = f.read()`, ["with 会在代码块结束后自动释放资源。", "文件读写推荐使用 with。"], "with 上下文 自动关闭"],
+      ["pattern", "函数式", "lambda", "临时函数、映射过滤", "lambda · map · filter", `items = sorted(items, key=lambda x: x["score"])\nresult = list(filter(lambda x: x > 0, nums))`, ["lambda 适合短函数。", "复杂逻辑用 def 更清楚。"], "lambda map filter 函数式"],
+      ["pattern", "导入", "import", "导入模块、指定函数", "import x as y", `import os\nfrom pathlib import Path\nimport numpy as np`, ["from x import y 只导入指定对象。", "as 常用于缩短常用库名称。"], "导入 import from as"],
+      ["pattern", "读写文件", "I/O", "读全文、逐行、写入", "read · write · lines", `with open("input.txt", encoding="utf-8") as f:\n    lines = f.readlines()\n\nwith open("out.txt", "w", encoding="utf-8") as f:\n    f.write("hello")`, ["w 会覆盖原文件。", "逐行处理适合大文件。"], "读写文件 read write lines"],
+      ["pattern", "错误处理", "try", "捕获、兜底、最终执行", "except · finally", `try:\n    run()\nexcept RuntimeError as error:\n    print(error)\nfinally:\n    cleanup()`, ["finally 无论是否出错都会执行。", "as error 可拿到错误对象。"], "错误处理 try except finally"],
+      ["pattern", "调试打印", "debug", "查看变量、快速定位", "print · repr · breakpoint", `print("value =", value)\nprint(repr(text))\nbreakpoint()`, ["repr 能看清隐藏字符。", "breakpoint 可进入调试。"], "调试 打印 print repr breakpoint"]
+    ];
+
+    const detailSections = {
+      "字符串": [
+        { title: "基础取值", items: [
+          { title: "按位置取字符", code: `text[0]\ntext[-1]`, explain: "取第一个和最后一个字符；负数索引从右往左数。" },
+          { title: "切片取子串", code: `text[start:end]\ntext[:3]\ntext[3:]`, explain: "左闭右开，包含 start，不包含 end。" }
+        ]},
+        { title: "常用处理", items: [
+          { title: "分割与合并", code: `parts = text.split(",")\nresult = "-".join(parts)`, explain: "split 把字符串拆成列表，join 把字符串列表合成一个字符串。" },
+          { title: "替换与清理", code: `text = text.strip()\ntext = text.replace("old", "new")`, explain: "strip 去掉两端空白，replace 返回替换后的新字符串。" }
+        ]},
+        { title: "判断与查找", items: [
+          { title: "是否包含", code: `"py" in text`, explain: "返回布尔值，常用于 if 判断。" },
+          { title: "查找位置", code: `text.find("py")`, explain: "找到返回下标，找不到返回 -1。" }
+        ]}
+      ],
+      "数字": [
+        { title: "基础转换", items: [
+          { title: "字符串转数字", code: `age = int("18")\nprice = float("19.9")`, explain: "把内容合法的字符串转换成整数或小数。" },
+          { title: "数字转字符串", code: `text = str(42)`, explain: "拼接或展示数字时常用。" }
+        ]},
+        { title: "取整与格式", items: [
+          { title: "四舍五入", code: `round(3.14159, 2)`, explain: "第二个参数表示保留几位小数。" },
+          { title: "整除和余数", code: `a // b\na % b`, explain: "// 得到商的整数部分，% 得到余数。" }
+        ]},
+        { title: "随机数", items: [
+          { title: "随机整数", code: `import random\nrandom.randint(1, 10)`, explain: "包含两端，可能返回 1 到 10。" },
+          { title: "随机抽取", code: `random.choice(items)`, explain: "从序列中随机拿一个元素。" }
+        ]}
+      ],
+      "列表": [
+        { title: "创建与访问", items: [
+          { title: "创建列表", code: `items = [1, 2, 3]`, explain: "列表是可变、有序的数据集合。" },
+          { title: "按位置访问", code: `items[0]\nitems[-1]`, explain: "0 是第一个，-1 是最后一个。" }
+        ]},
+        { title: "增删改", items: [
+          { title: "追加元素", code: `items.append(value)`, explain: "在列表末尾添加一个元素，原地修改。" },
+          { title: "删除元素", code: `items.pop()\nitems.remove(value)`, explain: "pop 按位置删除并返回，remove 按值删除第一个匹配项。" }
+        ]},
+        { title: "排序和筛选", items: [
+          { title: "返回新排序列表", code: `new_items = sorted(items)`, explain: "不改变原列表。" },
+          { title: "筛选列表", code: `result = [x for x in items if x > 0]`, explain: "遍历 items，只保留满足条件的元素。" }
+        ]}
+      ],
+      "元组": [
+        { title: "创建格式", items: [
+          { title: "普通元组", code: `point = (3, 4)`, explain: "适合表示固定结构的数据。" },
+          { title: "单元素元组", code: `single = (1,)`, explain: "逗号是关键，没有逗号就是普通括号表达式。" }
+        ]},
+        { title: "解包", items: [
+          { title: "固定数量解包", code: `x, y = point`, explain: "右侧有几个值，左侧就接几个变量。" },
+          { title: "函数返回多个值", code: `def get_point():\n    return 3, 4\n\nx, y = get_point()`, explain: "多个返回值本质上常被当作元组解包。" }
+        ]}
+      ],
+      "字典": [
+        { title: "取值", items: [
+          { title: "直接取值", code: `user["name"]`, explain: "键存在时取值；键不存在会报 KeyError。" },
+          { title: "安全取值", code: `user.get("age", 0)`, explain: "键不存在时返回默认值 0。" }
+        ]},
+        { title: "遍历", items: [
+          { title: "遍历键和值", code: `for key, value in user.items():\n    print(key, value)`, explain: "items() 每次给出一组 key/value。" },
+          { title: "遍历所有值", code: `for value in user.values():\n    print(value)`, explain: "只关心值时使用 values()。" }
+        ]},
+        { title: "更新合并", items: [
+          { title: "新增或修改", code: `user["age"] = 18`, explain: "键存在就是修改，键不存在就是新增。" },
+          { title: "合并字典", code: `merged = {**a, **b}`, explain: "后面的字典会覆盖前面同名键。" }
+        ]}
+      ],
+      "集合": [
+        { title: "创建与去重", items: [
+          { title: "创建集合", code: `tags = {"python", "web"}`, explain: "集合无序且元素唯一。" },
+          { title: "列表去重", code: `unique = list(set(items))`, explain: "快速去重，但不保证原顺序。" }
+        ]},
+        { title: "集合运算", items: [
+          { title: "交集", code: `a & b`, explain: "得到两个集合都包含的元素。" },
+          { title: "并集和差集", code: `a | b\na - b`, explain: "| 合并两边元素，- 得到只在 a 中的元素。" }
+        ]}
+      ],
+      "函数": [
+        { title: "定义与返回", items: [
+          { title: "基础函数", code: `def add(a, b):\n    return a + b`, explain: "def 定义函数，return 返回结果。" },
+          { title: "默认参数", code: `def greet(name, prefix="Hi"):\n    return f"{prefix}, {name}"`, explain: "调用时不传 prefix 就使用默认值。" }
+        ]},
+        { title: "灵活参数", items: [
+          { title: "接收多个位置参数", code: `def total(*nums):\n    return sum(nums)`, explain: "*nums 把多个位置参数收进一个元组。" },
+          { title: "接收多个关键字参数", code: `def build(**kwargs):\n    return kwargs`, explain: "**kwargs 把关键字参数收进一个字典。" }
+        ]}
+      ],
+      "类": [
+        { title: "基础结构", items: [
+          { title: "定义类和初始化", code: `class User:\n    def __init__(self, name):\n        self.name = name`, explain: "__init__ 在创建对象时执行，用 self 保存实例数据。" },
+          { title: "创建对象", code: `user = User("Ada")`, explain: "调用类名会创建一个实例对象。" }
+        ]},
+        { title: "方法", items: [
+          { title: "实例方法", code: `def hello(self):\n    return f"Hi, {self.name}"`, explain: "实例方法通过 self 访问这个对象自己的属性。" },
+          { title: "调用方法", code: `message = user.hello()`, explain: "对象.方法名() 会自动把对象传给 self。" }
+        ]}
+      ],
+      "文件": [
+        { title: "pathlib 读写", items: [
+          { title: "读取文本", code: `from pathlib import Path\ntext = Path("note.txt").read_text(encoding="utf-8")`, explain: "适合小文本文件，一行读取全部内容。" },
+          { title: "写入文本", code: `Path("out.txt").write_text(text, encoding="utf-8")`, explain: "写入字符串；目标文件存在时会覆盖。" }
+        ]},
+        { title: "open 读写", items: [
+          { title: "逐行读取", code: `with open("log.txt", encoding="utf-8") as f:\n    for line in f:\n        print(line.strip())`, explain: "适合大文件，避免一次性读入内存。" },
+          { title: "追加写入", code: `with open("log.txt", "a", encoding="utf-8") as f:\n    f.write("new line\\n")`, explain: "a 表示追加，不覆盖旧内容。" }
+        ]}
+      ],
+      "异常": [
+        { title: "捕获错误", items: [
+          { title: "指定错误类型", code: `try:\n    value = int(text)\nexcept ValueError:\n    value = 0`, explain: "只处理转换失败这种明确错误。" },
+          { title: "拿到错误对象", code: `except ValueError as error:\n    print(error)`, explain: "as error 可以查看错误信息。" }
+        ]},
+        { title: "完整结构", items: [
+          { title: "else 和 finally", code: `try:\n    result = run()\nexcept RuntimeError:\n    result = None\nelse:\n    print("success")\nfinally:\n    cleanup()`, explain: "else 在没出错时执行，finally 一定执行。" }
+        ]}
+      ],
+      "模块": [
+        { title: "导入方式", items: [
+          { title: "导入整个模块", code: `import math\nmath.sqrt(9)`, explain: "保留模块命名空间，来源清楚。" },
+          { title: "导入指定对象", code: `from pathlib import Path\nPath("a.txt")`, explain: "只导入需要的类、函数或变量。" }
+        ]},
+        { title: "别名和安装", items: [
+          { title: "使用别名", code: `import pandas as pd`, explain: "as 给模块起短名字，常见于第三方库。" },
+          { title: "安装包", code: `pip install requests`, explain: "ModuleNotFoundError 常见原因是包还没安装。" }
+        ]}
+      ],
+      "数据文件": [
+        { title: "JSON", items: [
+          { title: "读 JSON 文件", code: `import json\nwith open("data.json", encoding="utf-8") as f:\n    data = json.load(f)`, explain: "load 从文件对象读取 JSON。" },
+          { title: "写 JSON 文件", code: `with open("out.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)`, explain: "ensure_ascii=False 保留中文，indent=2 方便阅读。" }
+        ]},
+        { title: "CSV", items: [
+          { title: "按字典读取", code: `import csv\nwith open("data.csv", encoding="utf-8") as f:\n    rows = list(csv.DictReader(f))`, explain: "每一行会变成一个字典，表头作为键。" }
+        ]}
+      ],
+      "日期时间": [
+        { title: "当前时间", items: [
+          { title: "获取当前时间", code: `from datetime import datetime\nnow = datetime.now()`, explain: "返回当前本地日期时间对象。" },
+          { title: "日期对象", code: `from datetime import date\ntoday = date.today()`, explain: "只需要年月日时用 date。" }
+        ]},
+        { title: "格式转换", items: [
+          { title: "时间转字符串", code: `text = now.strftime("%Y-%m-%d %H:%M")`, explain: "strftime 用格式模板输出字符串。" },
+          { title: "字符串转时间", code: `dt = datetime.strptime("2026-05-13", "%Y-%m-%d")`, explain: "strptime 按指定格式解析字符串。" }
+        ]}
+      ],
+      "正则": [
+        { title: "匹配与提取", items: [
+          { title: "查找第一个", code: `match = re.search(r"\\d+", text)`, explain: "找到返回匹配对象，找不到返回 None。" },
+          { title: "查找全部", code: `nums = re.findall(r"\\d+", text)`, explain: "返回所有匹配到的字符串列表。" }
+        ]},
+        { title: "替换", items: [
+          { title: "正则替换", code: `clean = re.sub(r"\\s+", " ", text)`, explain: "把连续空白替换成一个空格。" },
+          { title: "分组提取", code: `m = re.search(r"(\\d{4})-(\\d{2})", text)\nyear = m.group(1)`, explain: "括号创建分组，group(1) 取第一个分组。" }
+        ]}
+      ],
+      "环境": [
+        { title: "虚拟环境", items: [
+          { title: "创建环境", code: `python -m venv .venv`, explain: "在当前项目创建独立 Python 环境。" },
+          { title: "安装依赖", code: `pip install requests`, explain: "把第三方包安装到当前环境。" }
+        ]},
+        { title: "依赖记录", items: [
+          { title: "导出依赖", code: `pip freeze > requirements.txt`, explain: "记录当前环境安装的包。" },
+          { title: "安装依赖文件", code: `pip install -r requirements.txt`, explain: "按文件恢复依赖。" }
+        ]}
+      ],
+      "遍历": [
+        { title: "基础遍历", items: [
+          { title: "遍历列表", code: `for item in items:\n    print(item)`, explain: "每次从 items 中取出一个元素，放到 item 里执行循环体。" },
+          { title: "遍历字符串", code: `for char in text:\n    print(char)`, explain: "字符串也是可迭代对象，每次取一个字符。" },
+          { title: "遍历 range", code: `for i in range(5):\n    print(i)`, explain: "依次得到 0 到 4，常用于重复执行固定次数。" }
+        ]},
+        { title: "字典遍历", items: [
+          { title: "遍历键", code: `for key in data:\n    print(key)`, explain: "直接遍历字典时，拿到的是 key。" },
+          { title: "遍历键和值", code: `for key, value in data.items():\n    print(key, value)`, explain: "items() 每次返回一对 key/value，适合同时使用键和值。" },
+          { title: "只遍历值", code: `for value in data.values():\n    print(value)`, explain: "只关心值时，不需要再通过 key 去取。" }
+        ]},
+        { title: "组合写法", items: [
+          { title: "带索引遍历", code: `for index, item in enumerate(items):\n    print(index, item)`, explain: "enumerate 同时给出下标和元素，避免手动维护计数器。" },
+          { title: "并行遍历两个列表", code: `for name, score in zip(names, scores):\n    print(name, score)`, explain: "zip 把多个序列按位置配对，长度以最短序列为准。" },
+          { title: "同时用索引和配对", code: `for i, (name, score) in enumerate(zip(names, scores)):\n    print(i, name, score)`, explain: "外层 enumerate 给索引，内层 zip 给配对数据。" }
+        ]},
+        { title: "嵌套遍历", items: [
+          { title: "二维列表", code: `for row in matrix:\n    for value in row:\n        print(value)`, explain: "外层遍历每一行，内层遍历这一行里的每个值。" },
+          { title: "列表里的字典", code: `for user in users:\n    print(user["name"], user["age"])`, explain: "常见于接口数据或表格数据，每个 user 是一条记录。" },
+          { title: "字典里的列表", code: `for group, members in teams.items():\n    for member in members:\n        print(group, member)`, explain: "先拿到分组名和成员列表，再遍历成员列表。" }
+        ]}
+      ],
+      "条件判断": [
+        { title: "基础分支", items: [
+          { title: "单条件", code: `if age >= 18:\n    print("adult")`, explain: "条件为 True 时执行缩进代码块。" },
+          { title: "多分支", code: `if score >= 90:\n    level = "A"\nelif score >= 60:\n    level = "B"\nelse:\n    level = "C"`, explain: "从上到下判断，命中一个分支后结束。" }
+        ]},
+        { title: "常见条件", items: [
+          { title: "判断是否为空", code: `if items:\n    print("not empty")`, explain: "空列表、空字符串、空字典会被当作 False。" },
+          { title: "判断 None", code: `if value is None:\n    print("missing")`, explain: "判断 None 推荐用 is，不用 ==。" }
+        ]}
+      ],
+      "推导式": [
+        { title: "列表推导式", items: [
+          { title: "基础公式", code: `[表达式 for 变量 in 可迭代对象]`, explain: "对每个元素执行表达式，生成一个新列表。" },
+          { title: "带条件", code: `[x * 2 for x in nums if x > 0]`, explain: "先遍历 nums，只处理满足 x > 0 的元素。" }
+        ]},
+        { title: "字典和集合", items: [
+          { title: "字典推导式", code: `{user["id"]: user["name"] for user in users}`, explain: "每次遍历生成一个 key/value。" },
+          { title: "集合推导式", code: `{name.lower() for name in names}`, explain: "生成集合，自动去重。" }
+        ]},
+        { title: "嵌套推导式", items: [
+          { title: "展开二维列表", code: `[value for row in matrix for value in row]`, explain: "先遍历 row，再遍历 row 里的 value，生成扁平列表。" }
+        ]}
+      ],
+      "切片": [
+        { title: "基础公式", items: [
+          { title: "完整格式", code: `items[start:end:step]`, explain: "从 start 到 end 之前结束，每隔 step 取一个。" },
+          { title: "省略边界", code: `items[:3]\nitems[3:]`, explain: "省略 start 表示从头开始，省略 end 表示到末尾。" }
+        ]},
+        { title: "常用技巧", items: [
+          { title: "反转", code: `items[::-1]`, explain: "步长为 -1，从右向左取。" },
+          { title: "复制列表", code: `copy_items = items[:]`, explain: "得到一个浅拷贝的新列表。" }
+        ]}
+      ],
+      "解包": [
+        { title: "基础解包", items: [
+          { title: "固定数量", code: `a, b = pair`, explain: "右边两个值分别赋给 a 和 b。" },
+          { title: "交换变量", code: `a, b = b, a`, explain: "Python 可以不用临时变量交换两个值。" }
+        ]},
+        { title: "星号解包", items: [
+          { title: "收集中间部分", code: `first, *middle, last = items`, explain: "first 接第一个，last 接最后一个，中间剩余值进入 middle 列表。" },
+          { title: "函数传参展开", code: `args = [1, 2]\nadd(*args)`, explain: "* 把列表拆成多个位置参数。" }
+        ]}
+      ],
+      "排序": [
+        { title: "基础排序", items: [
+          { title: "返回新列表", code: `new_items = sorted(items)`, explain: "不修改原列表。" },
+          { title: "原地排序", code: `items.sort()`, explain: "直接改变 items，自身返回 None。" }
+        ]},
+        { title: "按规则排序", items: [
+          { title: "倒序", code: `sorted(nums, reverse=True)`, explain: "从大到小排序。" },
+          { title: "按字段排序", code: `sorted(users, key=lambda user: user["age"])`, explain: "key 指定用哪个值作为排序依据。" }
+        ]}
+      ],
+      "去重": [
+        { title: "普通去重", items: [
+          { title: "快速去重", code: `unique = list(set(items))`, explain: "适合不关心顺序的情况。" },
+          { title: "保序去重", code: `unique = list(dict.fromkeys(items))`, explain: "保留第一次出现的顺序。" }
+        ]},
+        { title: "对象去重", items: [
+          { title: "按字段去重", code: `seen = set()\nresult = []\nfor user in users:\n    if user["id"] not in seen:\n        seen.add(user["id"])\n        result.append(user)`, explain: "用 seen 记录已经出现过的 id。" }
+        ]}
+      ],
+      "嵌套访问": [
+        { title: "直接访问", items: [
+          { title: "字典套字典", code: `name = data["user"]["name"]`, explain: "先取 user 字典，再从中取 name。" },
+          { title: "列表套字典", code: `title = rows[0]["title"]`, explain: "先取第一行，再取这一行的 title 字段。" }
+        ]},
+        { title: "安全访问", items: [
+          { title: "分层 get", code: `user = data.get("user", {})\nname = user.get("name", "")`, explain: "某层不存在时给默认值，避免 KeyError。" },
+          { title: "遍历嵌套列表", code: `for row in rows:\n    print(row.get("title", ""))`, explain: "每次处理一条记录，并提供默认值。" }
+        ]}
+      ],
+      "类型转换": [
+        { title: "标量转换", items: [
+          { title: "字符串和数字", code: `num = int("42")\ntext = str(num)`, explain: "输入框、文件读取常得到字符串，需要转换后计算。" },
+          { title: "真假值", code: `bool(items)`, explain: "空容器为 False，非空容器为 True。" }
+        ]},
+        { title: "容器转换", items: [
+          { title: "列表和集合", code: `unique = set(items)\nitems = list(unique)`, explain: "集合用于去重，列表用于保持可索引序列。" },
+          { title: "键值对转字典", code: `data = dict([("name", "Ada"), ("age", 18)])`, explain: "二元组列表可以转换为字典。" }
+        ]}
+      ],
+      "格式化": [
+        { title: "f-string", items: [
+          { title: "插入变量", code: `text = f"{name}: {score}"`, explain: "花括号内写变量或表达式。" },
+          { title: "保留小数", code: `text = f"{price:.2f}"`, explain: "表示保留两位小数。" }
+        ]},
+        { title: "对齐和补零", items: [
+          { title: "宽度对齐", code: `f"{name:<10}"\nf"{score:>6}"`, explain: "< 左对齐，> 右对齐，数字表示宽度。" },
+          { title: "数字补零", code: `f"{num:03d}"`, explain: "把整数显示成至少 3 位，不足补 0。" }
+        ]}
+      ],
+      "上下文": [
+        { title: "文件场景", items: [
+          { title: "读取文件", code: `with open("note.txt", encoding="utf-8") as f:\n    text = f.read()`, explain: "进入代码块时打开文件，离开代码块时自动关闭。" },
+          { title: "写入文件", code: `with open("out.txt", "w", encoding="utf-8") as f:\n    f.write(text)`, explain: "w 模式会覆盖写入。" }
+        ]},
+        { title: "理解公式", items: [
+          { title: "通用结构", code: `with 资源表达式 as 名字:\n    使用这个资源`, explain: "with 负责开始和结束，代码块只关注使用资源。" }
+        ]}
+      ],
+      "函数式": [
+        { title: "lambda", items: [
+          { title: "临时函数", code: `lambda x: x * 2`, explain: "接收 x，返回 x * 2，适合短小逻辑。" },
+          { title: "配合排序", code: `sorted(users, key=lambda u: u["age"])`, explain: "告诉 sorted 用每个用户的 age 排序。" }
+        ]},
+        { title: "map 和 filter", items: [
+          { title: "map 映射", code: `result = list(map(lambda x: x * 2, nums))`, explain: "对每个元素做转换。" },
+          { title: "filter 筛选", code: `result = list(filter(lambda x: x > 0, nums))`, explain: "只保留判断为 True 的元素。" }
+        ]}
+      ],
+      "导入": [
+        { title: "导入公式", items: [
+          { title: "导入模块", code: `import math\nmath.sqrt(9)`, explain: "使用时通过模块名访问。" },
+          { title: "导入对象", code: `from math import sqrt\nsqrt(9)`, explain: "直接使用导入的函数或类。" }
+        ]},
+        { title: "别名", items: [
+          { title: "模块别名", code: `import numpy as np`, explain: "常见库会使用约定俗成的短别名。" },
+          { title: "避免通配导入", code: `from module import *`, explain: "不推荐，容易看不出名字来自哪里。" }
+        ]}
+      ],
+      "读写文件": [
+        { title: "读取", items: [
+          { title: "读全文", code: `with open("input.txt", encoding="utf-8") as f:\n    text = f.read()`, explain: "把整个文件读成一个字符串。" },
+          { title: "逐行读", code: `with open("input.txt", encoding="utf-8") as f:\n    for line in f:\n        print(line.strip())`, explain: "每次处理一行，适合大文件。" }
+        ]},
+        { title: "写入", items: [
+          { title: "覆盖写", code: `with open("out.txt", "w", encoding="utf-8") as f:\n    f.write(text)`, explain: "w 会清空原内容后写入。" },
+          { title: "追加写", code: `with open("out.txt", "a", encoding="utf-8") as f:\n    f.write(text + "\\n")`, explain: "a 在文件末尾追加内容。" }
+        ]}
+      ],
+      "错误处理": [
+        { title: "try/except", items: [
+          { title: "基础捕获", code: `try:\n    value = int(text)\nexcept ValueError:\n    value = 0`, explain: "尝试转换，失败时使用默认值。" },
+          { title: "多个错误", code: `except (ValueError, TypeError):\n    value = 0`, explain: "同一种处理逻辑可以把错误类型放进元组。" }
+        ]},
+        { title: "finally", items: [
+          { title: "收尾动作", code: `try:\n    run()\nfinally:\n    cleanup()`, explain: "无论是否报错，都执行 cleanup。" }
+        ]}
+      ],
+      "调试打印": [
+        { title: "快速查看", items: [
+          { title: "打印变量名和值", code: `print("value =", value)`, explain: "最直接的定位方式。" },
+          { title: "看隐藏字符", code: `print(repr(text))`, explain: "repr 会显示换行符、空格等不明显内容。" }
+        ]},
+        { title: "断点", items: [
+          { title: "进入调试器", code: `breakpoint()`, explain: "程序运行到这里会暂停，可以逐步查看变量。" },
+          { title: "临时检查类型", code: `print(type(value))`, explain: "很多错误来自类型和预期不一致。" }
+        ]}
+      ]
+    };
+
+    cards.push(
+      ["concept", "布尔值", "bool", "真假判断、逻辑运算", "True · False · and", `is_ready = True\nif is_ready and count > 0:\n    print("run")`, ["布尔值只有 True 和 False。", "and / or / not 常用于组合条件。"], "布尔值 bool true false and or not"],
+      ["concept", "空值", "None", "缺失值、默认返回", "is None", `value = None\nif value is None:\n    print("missing")`, ["判断 None 推荐使用 is。", "函数没有 return 时默认返回 None。"], "None 空值 null 缺失 is none"],
+      ["concept", "路径", "pathlib", "路径拼接、判断、遍历", "Path · exists · glob", `from pathlib import Path\npath = Path("data") / "input.txt"\nif path.exists():\n    print(path.read_text())`, ["pathlib 比字符串拼路径更稳。", "/ 可以拼接路径片段。"], "路径 pathlib 文件夹 exists glob"],
+      ["concept", "迭代器", "iterator", "逐个取值、惰性处理", "iter · next", `items = iter([1, 2, 3])\nfirst = next(items)`, ["迭代器一次取一个值。", "取完后继续 next 会触发 StopIteration。"], "迭代器 iterator iter next"],
+      ["concept", "生成器", "generator", "边算边产出数据", "yield", `def count_up(n):\n    for i in range(n):\n        yield i`, ["yield 会暂停函数并产出一个值。", "适合处理大数据或无限序列。"], "生成器 generator yield"],
+      ["concept", "装饰器", "decorator", "包装函数、复用逻辑", "@decorator", `@timer\ndef run():\n    return "ok"`, ["装饰器本质是接收函数并返回新函数。", "@timer 等价于 run = timer(run)。"], "装饰器 decorator @ 包装函数"],
+      ["concept", "类型标注", "typing", "提示参数和返回值类型", "list[str] · Optional", `def greet(name: str) -> str:\n    return f"Hi, {name}"`, ["类型标注主要帮助阅读和工具检查。", "运行时通常不会自动强制类型。"], "类型标注 typing annotation type hint"],
+      ["concept", "命令行参数", "argparse", "读取脚本参数", "ArgumentParser", `import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument("--name")\nargs = parser.parse_args()`, ["适合把脚本做成可配置命令。", "parse_args 会读取终端传入的参数。"], "命令行参数 argparse cli 参数"],
+      ["pattern", "成员判断", "in", "判断是否包含", "in · not in", `if name in users:\n    print("exists")\n\nif key not in data:\n    data[key] = 0`, ["in 可用于列表、字符串、字典、集合。", "对字典使用 in 判断的是键。"], "成员判断 包含 in not in"],
+      ["pattern", "合并更新", "merge", "合并列表、字典、集合", "+ · update · |", `merged = a + b\nuser.update(extra)\nall_tags = tags_a | tags_b`, ["列表用 + 拼接。", "字典 update 会原地更新。"], "合并 更新 merge update 字典 列表 集合"],
+      ["pattern", "复制拷贝", "copy", "浅拷贝、深拷贝", "copy · deepcopy", `new_items = items.copy()\nfrom copy import deepcopy\nsafe = deepcopy(data)`, ["浅拷贝只复制外层容器。", "嵌套结构需要考虑 deepcopy。"], "复制 拷贝 copy deepcopy 浅拷贝 深拷贝"],
+      ["pattern", "计数统计", "count", "统计数量、频次", "len · count · Counter", `from collections import Counter\ncounts = Counter(words)\ncounts["python"]`, ["len 统计长度。", "Counter 适合统计元素出现次数。"], "计数 统计 count len Counter"],
+      ["pattern", "分组", "group", "按字段归类数据", "defaultdict", `from collections import defaultdict\ngroups = defaultdict(list)\nfor user in users:\n    groups[user["city"]].append(user)`, ["defaultdict(list) 会自动创建空列表。", "常用于把列表里的记录按字段分组。"], "分组 group defaultdict 按字段"],
+      ["pattern", "函数调用", "call", "位置参数、关键字参数", "args · kwargs", `send("Ada", age=18)\noptions = {"age": 18}\nsend("Ada", **options)`, ["位置参数按顺序传入。", "** 字典可展开成关键字参数。"], "函数调用 参数 args kwargs 位置参数 关键字参数"],
+      ["pattern", "HTTP请求", "requests", "调用接口、解析 JSON", "get · post · json", `import requests\nresponse = requests.get(url)\ndata = response.json()`, ["requests 是第三方库，需要先安装。", "response.json() 把 JSON 响应转成 Python 数据。"], "HTTP 请求 接口 requests get post json"],
+      ["pattern", "测试断言", "assert", "快速检查预期", "assert", `assert add(1, 2) == 3\nassert user["name"]`, ["assert 后面的条件为 False 时会报错。", "适合写小测试或开发时检查。"], "测试 断言 assert 单元测试"]
+    );
+
+    cards.push(
+      ["concept", "JSON", "json", "读取、写入、转换、嵌套", "load · dump · loads", `import json\nwith open("data.json", "r", encoding="utf-8") as f:\n    data = json.load(f)`, ["load/dump 处理文件对象。", "loads/dumps 处理字符串。", "JSON 对象读进来通常是 dict/list 嵌套。"], "json load loads dump dumps 嵌套 类型映射"]
+    );
+
+    Object.assign(detailSections, {
+      "布尔值": [
+        { title: "基础判断", items: [
+          { title: "布尔变量", code: `is_ready = True\nis_empty = False`, explain: "True 和 False 首字母大写，是 Python 的布尔值。" },
+          { title: "逻辑组合", code: `if is_ready and count > 0:\n    run()\n\nif not is_ready:\n    wait()`, explain: "and 表示同时满足，not 表示取反。" }
+        ]},
+        { title: "真假值", items: [
+          { title: "容器判断", code: `if items:\n    print("not empty")`, explain: "空列表、空字符串、空字典会被当作 False。" },
+          { title: "短路返回", code: `name = input_name or "Guest"`, explain: "or 常用于给空值设置默认值。" }
+        ]}
+      ],
+      "空值": [
+        { title: "判断 None", items: [
+          { title: "标准写法", code: `if value is None:\n    print("missing")`, explain: "None 是单例对象，判断它推荐用 is。" },
+          { title: "不是 None", code: `if value is not None:\n    print(value)`, explain: "用于区分 0、空字符串和真正缺失。" }
+        ]},
+        { title: "函数返回", items: [
+          { title: "默认返回 None", code: `def log(text):\n    print(text)\n\nresult = log("hi")`, explain: "没有 return 的函数，调用结果是 None。" }
+        ]}
+      ],
+      "路径": [
+        { title: "路径拼接", items: [
+          { title: "使用 / 拼接", code: `from pathlib import Path\npath = Path("data") / "input.txt"`, explain: "pathlib 会按系统规则拼路径，避免手写斜杠。" },
+          { title: "当前目录", code: `root = Path.cwd()`, explain: "得到当前运行命令所在的目录。" }
+        ]},
+        { title: "判断和遍历", items: [
+          { title: "判断存在", code: `if path.exists():\n    print(path.name)`, explain: "exists 判断文件或目录是否存在。" },
+          { title: "遍历文件", code: `for file in Path("data").glob("*.csv"):\n    print(file)`, explain: "glob 用通配符查找匹配文件。" }
+        ]}
+      ],
+      "迭代器": [
+        { title: "取值", items: [
+          { title: "创建迭代器", code: `it = iter([1, 2, 3])`, explain: "iter 把可迭代对象转换成迭代器。" },
+          { title: "取下一个值", code: `value = next(it)`, explain: "next 每次取一个值，内部位置会向前移动。" }
+        ]},
+        { title: "常见场景", items: [
+          { title: "配合 for", code: `for item in it:\n    print(item)`, explain: "for 循环本质上会不断调用 next。" },
+          { title: "给默认值", code: `value = next(it, None)`, explain: "迭代器取完时返回 None，而不是抛 StopIteration。" }
+        ]}
+      ],
+      "生成器": [
+        { title: "yield", items: [
+          { title: "生成器函数", code: `def count_up(n):\n    for i in range(n):\n        yield i`, explain: "调用函数不会立刻运行完整函数，而是返回生成器对象。" },
+          { title: "遍历生成器", code: `for num in count_up(3):\n    print(num)`, explain: "每次循环执行到 yield，拿到一个值后暂停。" }
+        ]},
+        { title: "生成器表达式", items: [
+          { title: "圆括号写法", code: `squares = (x * x for x in nums)`, explain: "和列表推导式类似，但不会一次性生成完整列表。" }
+        ]}
+      ],
+      "装饰器": [
+        { title: "使用装饰器", items: [
+          { title: "@ 写法", code: `@timer\ndef run():\n    return "ok"`, explain: "@timer 会把 run 函数交给 timer 包装。" },
+          { title: "等价写法", code: `def run():\n    return "ok"\n\nrun = timer(run)`, explain: "这就是装饰器背后的基本形式。" }
+        ]},
+        { title: "简单装饰器", items: [
+          { title: "包装函数", code: `def debug(func):\n    def wrapper(*args, **kwargs):\n        print("call", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper`, explain: "wrapper 接收任意参数，先做额外逻辑，再调用原函数。" }
+        ]}
+      ],
+      "类型标注": [
+        { title: "函数标注", items: [
+          { title: "参数和返回值", code: `def add(a: int, b: int) -> int:\n    return a + b`, explain: "冒号后写参数类型，箭头后写返回值类型。" },
+          { title: "可选值", code: `name: str | None = None`, explain: "表示 name 可以是字符串，也可以是 None。" }
+        ]},
+        { title: "容器标注", items: [
+          { title: "列表和字典", code: `names: list[str] = []\nscores: dict[str, int] = {}`, explain: "方括号里写元素类型，方便编辑器提示。" }
+        ]}
+      ],
+      "命令行参数": [
+        { title: "基础参数", items: [
+          { title: "读取 --name", code: `import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument("--name")\nargs = parser.parse_args()`, explain: "运行脚本时传入 --name Ada，args.name 就是 Ada。" },
+          { title: "带默认值", code: `parser.add_argument("--limit", type=int, default=10)`, explain: "type 负责转换类型，default 是没传时的默认值。" }
+        ]},
+        { title: "布尔开关", items: [
+          { title: "开关参数", code: `parser.add_argument("--verbose", action="store_true")`, explain: "传了 --verbose 就是 True，不传就是 False。" }
+        ]}
+      ],
+      "成员判断": [
+        { title: "常见容器", items: [
+          { title: "列表包含", code: `if item in items:\n    print("found")`, explain: "判断 item 是否在列表里。" },
+          { title: "字符串包含", code: `if "py" in text:\n    print("contains")`, explain: "判断子字符串是否出现。" },
+          { title: "字典包含键", code: `if key in data:\n    print(data[key])`, explain: "对字典用 in，判断的是 key 是否存在。" }
+        ]}
+      ],
+      "合并更新": [
+        { title: "合并容器", items: [
+          { title: "列表拼接", code: `merged = a + b`, explain: "返回新列表，不修改 a 和 b。" },
+          { title: "集合合并", code: `all_tags = tags_a | tags_b`, explain: "得到两个集合的并集。" }
+        ]},
+        { title: "字典更新", items: [
+          { title: "原地更新", code: `user.update(extra)`, explain: "把 extra 中的键值对更新到 user。" },
+          { title: "生成新字典", code: `merged = {**base, **extra}`, explain: "后面的 extra 会覆盖 base 里的同名键。" }
+        ]}
+      ],
+      "复制拷贝": [
+        { title: "浅拷贝", items: [
+          { title: "列表浅拷贝", code: `new_items = items.copy()\nnew_items = items[:]`, explain: "复制外层列表；里面的嵌套对象仍然共享。" },
+          { title: "字典浅拷贝", code: `new_data = data.copy()`, explain: "复制外层字典，适合简单结构。" }
+        ]},
+        { title: "深拷贝", items: [
+          { title: "嵌套结构", code: `from copy import deepcopy\nsafe = deepcopy(data)`, explain: "连内部嵌套对象也复制一份，避免联动修改。" }
+        ]}
+      ],
+      "计数统计": [
+        { title: "基础计数", items: [
+          { title: "长度", code: `len(items)`, explain: "返回容器元素数量。" },
+          { title: "列表元素次数", code: `items.count(value)`, explain: "统计 value 在列表中出现几次。" }
+        ]},
+        { title: "频次统计", items: [
+          { title: "Counter", code: `from collections import Counter\ncounts = Counter(words)\ncounts.most_common(3)`, explain: "统计每个元素出现次数，并取最高频的 3 个。" }
+        ]}
+      ],
+      "分组": [
+        { title: "按字段分组", items: [
+          { title: "defaultdict(list)", code: `from collections import defaultdict\ngroups = defaultdict(list)\nfor user in users:\n    groups[user["city"]].append(user)`, explain: "按 city 把用户放进不同列表。" },
+          { title: "普通 dict 写法", code: `groups = {}\nfor user in users:\n    city = user["city"]\n    groups.setdefault(city, []).append(user)`, explain: "setdefault 没有这个键时先创建默认空列表。" }
+        ]}
+      ],
+      "函数调用": [
+        { title: "参数形式", items: [
+          { title: "位置和关键字", code: `send("Ada", age=18)`, explain: "Ada 是位置参数，age=18 是关键字参数。" },
+          { title: "展开列表", code: `args = ["Ada", 18]\nsend(*args)`, explain: "* 把列表拆成多个位置参数。" },
+          { title: "展开字典", code: `options = {"age": 18}\nsend("Ada", **options)`, explain: "** 把字典拆成关键字参数。" }
+        ]}
+      ],
+      "HTTP请求": [
+        { title: "GET 请求", items: [
+          { title: "读取 JSON", code: `import requests\nresponse = requests.get(url)\ndata = response.json()`, explain: "向 url 发起 GET 请求，并把 JSON 响应解析成 Python 数据。" },
+          { title: "带参数", code: `requests.get(url, params={"q": "python"})`, explain: "params 会被拼到 URL 查询参数里。" }
+        ]},
+        { title: "POST 请求", items: [
+          { title: "提交 JSON", code: `requests.post(url, json={"name": "Ada"})`, explain: "json 参数会自动序列化并设置常见请求头。" }
+        ]}
+      ],
+      "测试断言": [
+        { title: "基础断言", items: [
+          { title: "判断结果", code: `assert add(1, 2) == 3`, explain: "条件不成立时抛出 AssertionError。" },
+          { title: "附带说明", code: `assert user["age"] >= 0, "age must be positive"`, explain: "逗号后面是断言失败时显示的信息。" }
+        ]},
+        { title: "测试函数", items: [
+          { title: "简单 pytest 风格", code: `def test_add():\n    assert add(1, 2) == 3`, explain: "测试函数里用 assert 写预期结果。" }
+        ]}
+      ]
+    });
+
+    Object.assign(detailSections, {
+      "文件": [
+        { title: "open 基础公式", items: [
+          { title: "读取文件", code: `with open("data.txt", "r", encoding="utf-8") as f:\n    text = f.read()`, explain: "以只读模式打开文件，f.read() 把全部内容读成一个字符串；with 结束后自动关闭文件。" },
+          { title: "写入文件", code: `with open("out.txt", "w", encoding="utf-8") as f:\n    f.write("hello")`, explain: "以写入模式打开文件；文件不存在会创建，文件已存在会清空后重写。" },
+          { title: "追加写入", code: `with open("log.txt", "a", encoding="utf-8") as f:\n    f.write("new line\\n")`, explain: "以追加模式打开文件，新内容写到文件末尾，不清空旧内容。" }
+        ]},
+        { title: "文件打开模式", items: [
+          { title: "常用文本模式", code: `open(path, "r")   # 只读，文件必须存在\nopen(path, "w")   # 写入，覆盖旧内容\nopen(path, "a")   # 追加，写到末尾\nopen(path, "x")   # 新建，文件存在则报错`, explain: "模式决定文件能读还是能写，以及是否覆盖旧内容。" },
+          { title: "读写组合", code: `open(path, "r+")  # 读写，文件必须存在\nopen(path, "w+")  # 读写，先清空文件\nopen(path, "a+")  # 读写，写入从末尾追加`, explain: "+ 表示同时允许读写，但不同基础模式对文件位置和覆盖行为不同。" },
+          { title: "二进制模式", code: `open("image.png", "rb")\nopen("copy.png", "wb")`, explain: "b 表示按字节读写，适合图片、音频、压缩包等非文本文件。" }
+        ]},
+        { title: "read 系列方法", items: [
+          { title: "读取全部", code: `content = f.read()`, explain: "从当前位置读到文件末尾，返回一个字符串；适合小文件。" },
+          { title: "读取指定字符数", code: `chunk = f.read(100)`, explain: "最多读取 100 个字符，适合分块处理大文件。" },
+          { title: "读取一行", code: `line = f.readline()`, explain: "读取当前位置开始的一行，通常包含末尾换行符。" },
+          { title: "读取所有行", code: `lines = f.readlines()`, explain: "把所有行读进列表；文件大时会占较多内存。" },
+          { title: "推荐逐行遍历", code: `for line in f:\n    print(line.strip())`, explain: "文件对象本身可迭代，每次拿一行；适合大文件，内存更稳。" }
+        ]},
+        { title: "写入方法", items: [
+          { title: "写入字符串", code: `f.write("hello\\n")`, explain: "write 只接收字符串，返回写入的字符数；换行要自己加 \\n。" },
+          { title: "写入多行", code: `lines = ["a\\n", "b\\n"]\nf.writelines(lines)`, explain: "writelines 不会自动加换行，列表里的每一项要自己带 \\n。" }
+        ]},
+        { title: "pathlib 快捷读写", items: [
+          { title: "一行读写文本", code: `from pathlib import Path\ntext = Path("data.txt").read_text(encoding="utf-8")\nPath("out.txt").write_text(text, encoding="utf-8")`, explain: "适合小文件和脚本；复杂读写仍然用 open 更清楚。" }
+        ]}
+      ],
+      "读写文件": [
+        { title: "打开模式速查", items: [
+          { title: "最常用三种", code: `"r"  # 读，不存在则报错\n"w"  # 写，存在则覆盖\n"a"  # 追加，不覆盖旧内容`, explain: "初学时最容易忘的是 w 会覆盖，追加日志用 a。" },
+          { title: "文本/二进制", code: `"r"   # 文本读取，返回 str\n"rb"  # 二进制读取，返回 bytes\n"wb"  # 二进制写入`, explain: "文本文件用默认文本模式，图片等文件用 b 模式。" }
+        ]},
+        { title: "读取方法对比", items: [
+          { title: "read()", code: `text = f.read()`, explain: "读取全部内容，返回字符串。" },
+          { title: "read(n)", code: `part = f.read(1024)`, explain: "读取最多 n 个字符；多次调用会继续往后读。" },
+          { title: "readline()", code: `line = f.readline()`, explain: "只读一行，适合手动控制读取进度。" },
+          { title: "readlines()", code: `lines = f.readlines()`, explain: "把所有行放进列表，适合小文件。" },
+          { title: "for line in f", code: `for line in f:\n    handle(line)`, explain: "推荐的大文件逐行处理方式。" }
+        ]},
+        { title: "写入方法对比", items: [
+          { title: "write()", code: `f.write("hello\\n")`, explain: "写入一个字符串；不会自动换行。" },
+          { title: "writelines()", code: `f.writelines(["a\\n", "b\\n"])`, explain: "连续写入多个字符串；每行换行符要自己准备。" }
+        ]},
+        { title: "常见坑", items: [
+          { title: "忘记 encoding", code: `open("data.txt", "r", encoding="utf-8")`, explain: "读写中文文本时建议明确写 encoding，减少不同系统乱码。" },
+          { title: "写入非字符串", code: `f.write(str(value))`, explain: "write 只能写字符串；数字、列表、字典要先转成字符串或用 JSON。" }
+        ]}
+      ],
+      "数据文件": [
+        { title: "JSON 文件", items: [
+          { title: "读 JSON 文件", code: `import json\nwith open("data.json", "r", encoding="utf-8") as f:\n    data = json.load(f)`, explain: "json.load 从文件对象读取 JSON，返回 dict/list 等 Python 对象。" },
+          { title: "写 JSON 文件", code: `with open("out.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)`, explain: "json.dump 把 Python 对象写进文件；ensure_ascii=False 保留中文，indent=2 美化缩进。" }
+        ]},
+        { title: "JSON 字符串", items: [
+          { title: "字符串转对象", code: `data = json.loads('{"name": "Ada", "age": 18}')`, explain: "loads 的 s 表示 string，用来解析 JSON 字符串。" },
+          { title: "对象转字符串", code: `text = json.dumps(data, ensure_ascii=False, indent=2)`, explain: "dumps 返回字符串，不直接写文件。" }
+        ]},
+        { title: "CSV 文件", items: [
+          { title: "按字典读取", code: `import csv\nwith open("data.csv", "r", encoding="utf-8", newline="") as f:\n    rows = list(csv.DictReader(f))`, explain: "DictReader 用表头作为键，每行变成一个字典。" },
+          { title: "按字典写入", code: `with open("out.csv", "w", encoding="utf-8", newline="") as f:\n    writer = csv.DictWriter(f, fieldnames=["name", "age"])\n    writer.writeheader()\n    writer.writerows(rows)`, explain: "DictWriter 适合写列表套字典的数据。" }
+        ]}
+      ],
+      "JSON": [
+        { title: "四个核心函数", items: [
+          { title: "load：文件 -> Python", code: `import json\nwith open("data.json", "r", encoding="utf-8") as f:\n    data = json.load(f)`, explain: "从已经打开的文件 f 里读取 JSON，转换成 Python 的 dict/list/str/int 等对象。" },
+          { title: "dump：Python -> 文件", code: `with open("out.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)`, explain: "把 Python 对象写入文件；dump 不返回字符串。" },
+          { title: "loads：字符串 -> Python", code: `data = json.loads(json_text)`, explain: "解析 JSON 字符串，常见于接口返回、日志字段、数据库文本。" },
+          { title: "dumps：Python -> 字符串", code: `json_text = json.dumps(data, ensure_ascii=False, indent=2)`, explain: "把 Python 对象转换成 JSON 字符串，适合打印、传接口、保存前处理。" }
+        ]},
+        { title: "文件模式搭配", items: [
+          { title: "读取 JSON", code: `with open("data.json", "r", encoding="utf-8") as f:\n    data = json.load(f)`, explain: "读取 JSON 用 r 模式；文件必须存在。" },
+          { title: "覆盖写 JSON", code: `with open("data.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)`, explain: "写 JSON 常用 w 模式；会覆盖旧文件内容。" },
+          { title: "追加 JSON 不常用", code: `# 不推荐直接用 a 追加 JSON 对象\n# JSON 文件通常整体读入、修改、再整体写回`, explain: "JSON 文件整体必须是一个合法 JSON 值，随便 append 容易让文件格式损坏。" }
+        ]},
+        { title: "JSON 与 Python 类型映射", items: [
+          { title: "JSON 转 Python", code: `object  -> dict\narray   -> list\nstring  -> str\nnumber  -> int / float\ntrue    -> True\nfalse   -> False\nnull    -> None`, explain: "读取 JSON 后，通常按 Python 类型继续操作。" },
+          { title: "Python 转 JSON", code: `dict  -> object\nlist  -> array\nstr   -> string\nint   -> number\nfloat -> number\nTrue  -> true\nFalse -> false\nNone  -> null`, explain: "写出 JSON 时，Python 类型会被转换成 JSON 类型。" }
+        ]},
+        { title: "嵌套 JSON 访问", items: [
+          { title: "字典套字典", code: `name = data["user"]["name"]`, explain: "先从 data 取 user，再从 user 字典里取 name。" },
+          { title: "列表套字典", code: `first_title = data["items"][0]["title"]`, explain: "先取 items 列表，再取第 0 个元素，最后取 title 字段。" },
+          { title: "安全访问", code: `user = data.get("user", {})\nname = user.get("name", "")`, explain: "不确定字段是否存在时，用 get 给默认值，避免 KeyError。" },
+          { title: "遍历数组对象", code: `for item in data["items"]:\n    print(item["id"], item["title"])`, explain: "JSON 数组读进来是 list，里面每个 object 通常是 dict。" }
+        ]},
+        { title: "修改嵌套 JSON", items: [
+          { title: "修改字段", code: `data["user"]["name"] = "Ada"`, explain: "直接修改内层字典的字段值。" },
+          { title: "新增数组元素", code: `data["items"].append({"id": 3, "title": "New"})`, explain: "items 是列表，所以用 append 添加一个新对象。" },
+          { title: "读改写回", code: `with open("data.json", "r", encoding="utf-8") as f:\n    data = json.load(f)\n\ndata["count"] = len(data["items"])\n\nwith open("data.json", "w", encoding="utf-8") as f:\n    json.dump(data, f, ensure_ascii=False, indent=2)`, explain: "常见流程是先整体读取，修改 Python 对象，再整体写回文件。" }
+        ]},
+        { title: "常见错误", items: [
+          { title: "JSONDecodeError", code: `json.loads("{bad json}")`, explain: "JSON 格式不合法会报错；常见原因是多余逗号、单引号、注释、缺少引号。" },
+          { title: "中文被转义", code: `json.dumps(data, ensure_ascii=False)`, explain: "不想看到 \\u4e2d\\u6587 这种转义，就加 ensure_ascii=False。" },
+          { title: "写入非 JSON 类型", code: `# set、datetime 等不能直接 dump\n# 先转成 list 或 str`, explain: "json 只能处理标准 JSON 能表达的类型；特殊对象要先转换。" }
+        ]}
+      ]
+    });
+
+    Object.assign(detailSections, {
+      "字符串": [
+        { title: "创建与索引", items: [
+          { title: "创建字符串", code: `text = "hello"\ntext = 'hello'\ntext = """多行文本"""`, explain: "单引号和双引号都可以；三引号适合多行文本。" },
+          { title: "索引取字符", code: `text[0]\ntext[-1]`, explain: "0 取第一个字符，-1 取最后一个字符；越界会报 IndexError。" },
+          { title: "切片取子串", code: `text[start:end:step]\ntext[:3]\ntext[::-1]`, explain: "左闭右开；step 为 -1 常用于反转字符串。" }
+        ]},
+        { title: "查找与判断", items: [
+          { title: "包含判断", code: `if "py" in text:\n    print("contains")`, explain: "判断子字符串是否出现在 text 中。" },
+          { title: "查找位置", code: `text.find("py")\ntext.index("py")`, explain: "find 找不到返回 -1；index 找不到会报 ValueError。" },
+          { title: "开头结尾", code: `text.startswith("http")\ntext.endswith(".py")`, explain: "常用于判断文件名、链接、前缀后缀。" }
+        ]},
+        { title: "修改类方法", items: [
+          { title: "替换内容", code: `new_text = text.replace("old", "new")`, explain: "字符串不可变，replace 返回新字符串，不修改原变量。" },
+          { title: "大小写", code: `text.lower()\ntext.upper()\ntext.title()`, explain: "lower 转小写，upper 转大写，title 每个词首字母大写。" },
+          { title: "去除空白", code: `text.strip()\ntext.lstrip()\ntext.rstrip()`, explain: "strip 去两端，lstrip 去左侧，rstrip 去右侧。" }
+        ]},
+        { title: "拆分与拼接", items: [
+          { title: "按分隔符拆分", code: `parts = text.split(",")`, explain: "返回列表；常用于 CSV 风格字符串、路径片段、用户输入。" },
+          { title: "按行拆分", code: `lines = text.splitlines()`, explain: "按换行拆成列表，自动处理不同系统的换行符。" },
+          { title: "列表拼成字符串", code: `result = ", ".join(parts)`, explain: "join 的调用者是分隔符，参数是字符串列表。" }
+        ]},
+        { title: "格式化与转义", items: [
+          { title: "f-string", code: `name = "Ada"\nscore = 98.5\ntext = f"{name}: {score:.1f}"`, explain: "花括号内可放变量或表达式；:.1f 表示保留一位小数。" },
+          { title: "转义字符", code: `"a\\nb"\n"He said \\"hi\\""`, explain: "\\n 是换行，\\\" 表示字符串里的双引号。" },
+          { title: "原始字符串", code: `path = r"C:\\Users\\name"`, explain: "r 字符串减少反斜杠转义，常用于路径和正则。" }
+        ]}
+      ],
+      "数字": [
+        { title: "类型与转换", items: [
+          { title: "整数和浮点数", code: `a = 10\nb = 3.14`, explain: "int 表示整数，float 表示浮点数。" },
+          { title: "字符串转数字", code: `int("42")\nfloat("3.14")`, explain: "字符串内容必须是合法数字，否则 ValueError。" },
+          { title: "数字转字符串", code: `str(42)`, explain: "展示、拼接、写入文本文件时常用。" }
+        ]},
+        { title: "运算符", items: [
+          { title: "基础运算", code: `a + b\na - b\na * b\na / b`, explain: "/ 总是返回浮点数。" },
+          { title: "整除和余数", code: `a // b\na % b`, explain: "// 取商的整数部分，% 取余数。" },
+          { title: "幂运算", code: `2 ** 3`, explain: "** 表示乘方，这里结果是 8。" }
+        ]},
+        { title: "舍入与格式", items: [
+          { title: "四舍五入", code: `round(3.14159, 2)`, explain: "保留两位小数，返回数值。" },
+          { title: "格式化显示", code: `f"{price:.2f}"\nf"{ratio:.1%}"`, explain: "控制显示形式，不改变原数字。" },
+          { title: "绝对值和范围", code: `abs(-3)\nmin(nums)\nmax(nums)\nsum(nums)`, explain: "常用内置数学函数。" }
+        ]},
+        { title: "随机数", items: [
+          { title: "随机整数", code: `import random\nrandom.randint(1, 10)`, explain: "包含 1 和 10 两端。" },
+          { title: "随机小数", code: `random.random()`, explain: "返回 0 到 1 之间的小数，不包含 1。" },
+          { title: "随机抽取和打乱", code: `random.choice(items)\nrandom.shuffle(items)`, explain: "choice 返回一个元素；shuffle 原地打乱列表。" }
+        ]}
+      ],
+      "列表": [
+        { title: "创建与访问", items: [
+          { title: "创建列表", code: `items = [1, 2, 3]\nempty = []`, explain: "列表有序、可变，可以保存任意类型。" },
+          { title: "索引和切片", code: `items[0]\nitems[-1]\nitems[1:3]`, explain: "索引取单个元素，切片返回新列表。" },
+          { title: "长度和包含", code: `len(items)\nvalue in items`, explain: "len 取数量，in 判断是否包含。" }
+        ]},
+        { title: "增删改", items: [
+          { title: "追加和插入", code: `items.append(value)\nitems.insert(0, value)`, explain: "append 加到末尾；insert 插入指定位置。" },
+          { title: "合并列表", code: `items.extend(other)\nmerged = items + other`, explain: "extend 原地追加多个元素，+ 返回新列表。" },
+          { title: "删除元素", code: `items.pop()\nitems.pop(0)\nitems.remove(value)\ndel items[index]`, explain: "pop 按位置删并返回；remove 按值删第一个匹配。" }
+        ]},
+        { title: "排序与查找", items: [
+          { title: "原地排序", code: `items.sort()\nitems.sort(reverse=True)`, explain: "sort 修改原列表，返回 None。" },
+          { title: "返回新排序", code: `new_items = sorted(items)`, explain: "不修改原列表，返回排序后的新列表。" },
+          { title: "查位置和次数", code: `items.index(value)\nitems.count(value)`, explain: "index 找不到会报 ValueError；count 返回出现次数。" }
+        ]},
+        { title: "推导与嵌套", items: [
+          { title: "筛选生成", code: `positives = [x for x in nums if x > 0]`, explain: "遍历 nums，只保留正数。" },
+          { title: "二维列表访问", code: `matrix[0][1]`, explain: "先取第 0 行，再取这一行的第 1 个元素。" },
+          { title: "展开二维列表", code: `flat = [x for row in matrix for x in row]`, explain: "先遍历每一行，再遍历行内元素。" }
+        ]}
+      ],
+      "元组": [
+        { title: "创建与特点", items: [
+          { title: "普通元组", code: `point = (3, 4)\npoint = 3, 4`, explain: "括号通常用于清晰表达；逗号才是形成元组的关键。" },
+          { title: "单元素元组", code: `single = (1,)`, explain: "单元素必须写逗号，否则只是普通括号。" },
+          { title: "不可变", code: `point[0]  # 可以读\n# point[0] = 5  # 会报错`, explain: "元组不能增删改元素。" }
+        ]},
+        { title: "解包", items: [
+          { title: "固定解包", code: `x, y = point`, explain: "右边数量必须和左边变量数量一致。" },
+          { title: "星号解包", code: `first, *middle, last = items`, explain: "*middle 接收中间剩余值，结果是列表。" },
+          { title: "函数多返回值", code: `def get_user():\n    return "Ada", 18\n\nname, age = get_user()`, explain: "多个返回值常通过元组解包接收。" }
+        ]},
+        { title: "常见用途", items: [
+          { title: "作为字典键", code: `locations = {(3, 4): "A"}`, explain: "元组不可变，因此可作为字典 key；列表不可以。" },
+          { title: "遍历元组列表", code: `for name, age in users:\n    print(name, age)`, explain: "列表里每项是二元组时，可以直接在循环中解包。" }
+        ]}
+      ],
+      "字典": [
+        { title: "创建与取值", items: [
+          { title: "创建字典", code: `user = {"name": "Ada", "age": 18}`, explain: "字典用 key/value 保存数据，key 通常是字符串。" },
+          { title: "直接取值", code: `user["name"]`, explain: "键不存在会报 KeyError。" },
+          { title: "安全取值", code: `user.get("age", 0)`, explain: "键不存在时返回默认值 0。" }
+        ]},
+        { title: "增删改", items: [
+          { title: "新增或修改", code: `user["city"] = "Shanghai"`, explain: "键存在就是修改，键不存在就是新增。" },
+          { title: "删除键", code: `user.pop("age", None)\ndel user["name"]`, explain: "pop 可给默认值避免报错；del 键不存在会报错。" },
+          { title: "批量更新", code: `user.update({"age": 19, "city": "Beijing"})`, explain: "把另一个字典合并进当前字典，原地修改。" }
+        ]},
+        { title: "遍历", items: [
+          { title: "遍历键", code: `for key in user:\n    print(key)`, explain: "直接遍历字典得到 key。" },
+          { title: "遍历键和值", code: `for key, value in user.items():\n    print(key, value)`, explain: "items 每次给出一个 key/value 对。" },
+          { title: "遍历值", code: `for value in user.values():\n    print(value)`, explain: "只需要值时用 values。" }
+        ]},
+        { title: "合并与推导", items: [
+          { title: "生成新字典", code: `merged = {**base, **extra}`, explain: "后面的字典覆盖前面同名键。" },
+          { title: "字典推导式", code: `id_to_name = {u["id"]: u["name"] for u in users}`, explain: "遍历用户列表，生成 id 到 name 的映射。" },
+          { title: "嵌套字典", code: `name = data["user"]["profile"]["name"]`, explain: "一层一层按 key 取值；不确定存在时用 get 分层保护。" }
+        ]}
+      ],
+      "集合": [
+        { title: "创建与增删", items: [
+          { title: "创建集合", code: `tags = {"python", "web"}\nempty = set()`, explain: "{} 是空字典，空集合要用 set()。" },
+          { title: "添加元素", code: `tags.add("data")`, explain: "已有元素不会重复出现。" },
+          { title: "删除元素", code: `tags.remove("web")\ntags.discard("web")`, explain: "remove 不存在会报错；discard 不存在也不报错。" }
+        ]},
+        { title: "集合运算", items: [
+          { title: "交集", code: `a & b\na.intersection(b)`, explain: "两个集合都包含的元素。" },
+          { title: "并集", code: `a | b\na.union(b)`, explain: "合并两个集合的所有元素。" },
+          { title: "差集", code: `a - b\na.difference(b)`, explain: "在 a 中但不在 b 中的元素。" },
+          { title: "对称差", code: `a ^ b`, explain: "只在其中一个集合出现的元素。" }
+        ]},
+        { title: "去重与判断", items: [
+          { title: "列表去重", code: `unique = list(set(items))`, explain: "快速去重但不保序。" },
+          { title: "保序去重", code: `unique = list(dict.fromkeys(items))`, explain: "保留第一次出现顺序。" },
+          { title: "包含判断", code: `if item in tags:\n    print("yes")`, explain: "集合的成员判断通常比列表快。" }
+        ]}
+      ]
+    });
+
+    Object.assign(detailSections, {
+      "函数": [
+        { title: "定义与调用", items: [
+          { title: "基础函数", code: `def add(a, b):\n    return a + b\n\nresult = add(1, 2)`, explain: "def 定义函数；调用时把实参传给形参；return 给出结果。" },
+          { title: "没有返回值", code: `def log(text):\n    print(text)\n\nresult = log("hi")`, explain: "没有 return 时，函数默认返回 None。" },
+          { title: "文档字符串", code: `def add(a, b):\n    \"\"\"返回两个数的和。\"\"\"\n    return a + b`, explain: "三引号字符串放在函数开头，可作为函数说明。" }
+        ]},
+        { title: "参数类型", items: [
+          { title: "默认参数", code: `def greet(name, prefix="Hi"):\n    return f"{prefix}, {name}"`, explain: "不传 prefix 时使用默认值；默认参数要放在必填参数后面。" },
+          { title: "关键字参数", code: `greet(name="Ada", prefix="Hello")`, explain: "按参数名传值，顺序可以更灵活。" },
+          { title: "可变数量位置参数", code: `def total(*nums):\n    return sum(nums)`, explain: "*nums 接收多个位置参数，函数内部是元组。" },
+          { title: "可变数量关键字参数", code: `def build(**kwargs):\n    return kwargs`, explain: "**kwargs 接收多个关键字参数，函数内部是字典。" }
+        ]},
+        { title: "作用域与可变参数坑", items: [
+          { title: "局部变量", code: `def run():\n    value = 1\n\n# print(value)  # 函数外不能直接访问`, explain: "函数内部定义的变量默认只在函数内部可见。" },
+          { title: "避免可变默认值", code: `def add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items`, explain: "不要把 []、{} 直接作为默认参数，否则多次调用会共享同一个对象。" }
+        ]},
+        { title: "类型标注", items: [
+          { title: "参数和返回值", code: `def add(a: int, b: int) -> int:\n    return a + b`, explain: "标注方便阅读和编辑器检查，不会自动强制类型。" }
+        ]}
+      ],
+      "类": [
+        { title: "基础结构", items: [
+          { title: "定义类", code: `class User:\n    pass`, explain: "class 定义一种对象类型；pass 表示暂时不写内容。" },
+          { title: "初始化属性", code: `class User:\n    def __init__(self, name):\n        self.name = name`, explain: "__init__ 在创建对象时执行；self 指当前对象。" },
+          { title: "创建实例", code: `user = User("Ada")\nprint(user.name)`, explain: "调用类名创建对象，通过点号访问属性。" }
+        ]},
+        { title: "方法", items: [
+          { title: "实例方法", code: `def hello(self):\n    return f"Hi, {self.name}"`, explain: "实例方法第一个参数是 self，用来访问对象自己的数据。" },
+          { title: "调用方法", code: `message = user.hello()`, explain: "调用时不需要手动传 self，Python 会自动传入当前对象。" },
+          { title: "修改属性", code: `user.name = "Grace"`, explain: "对象属性通常可以直接修改，除非类做了特殊限制。" }
+        ]},
+        { title: "继承与 super", items: [
+          { title: "继承父类", code: `class Admin(User):\n    def __init__(self, name, level):\n        super().__init__(name)\n        self.level = level`, explain: "Admin 继承 User；super() 调用父类初始化逻辑。" },
+          { title: "重写方法", code: `class Admin(User):\n    def hello(self):\n        return f"Admin {self.name}"`, explain: "子类定义同名方法会覆盖父类方法。" }
+        ]},
+        { title: "常用特殊方法", items: [
+          { title: "字符串显示", code: `def __repr__(self):\n    return f"User(name={self.name!r})"`, explain: "__repr__ 控制对象在调试或打印列表时的显示。" },
+          { title: "比较长度等", code: `def __len__(self):\n    return len(self.items)`, explain: "实现 __len__ 后，就可以对对象调用 len(obj)。" }
+        ]}
+      ],
+      "异常": [
+        { title: "捕获错误", items: [
+          { title: "指定错误类型", code: `try:\n    value = int(text)\nexcept ValueError:\n    value = 0`, explain: "只捕获能处理的错误，避免隐藏其他问题。" },
+          { title: "获取错误对象", code: `except ValueError as error:\n    print(error)`, explain: "as error 可以读取错误信息。" },
+          { title: "多个错误类型", code: `except (ValueError, TypeError):\n    value = 0`, explain: "处理方式相同时，可以把错误类型写成元组。" }
+        ]},
+        { title: "完整结构", items: [
+          { title: "else", code: `try:\n    result = run()\nexcept RuntimeError:\n    result = None\nelse:\n    print("success")`, explain: "else 在 try 没有出错时执行。" },
+          { title: "finally", code: `try:\n    run()\nfinally:\n    cleanup()`, explain: "finally 无论是否出错都会执行，适合释放资源。" },
+          { title: "主动抛错", code: `if age < 0:\n    raise ValueError("age must be >= 0")`, explain: "raise 用来主动报告不合法状态。" }
+        ]},
+        { title: "常见错误含义", items: [
+          { title: "KeyError", code: `data["missing"]`, explain: "字典里没有这个 key；可改用 get 或先判断 in。" },
+          { title: "IndexError", code: `items[99]`, explain: "列表下标越界；先检查 len(items)。" },
+          { title: "TypeError", code: `"age" + 18`, explain: "类型不支持这种操作；通常需要类型转换。" }
+        ]}
+      ],
+      "模块": [
+        { title: "导入方式", items: [
+          { title: "导入模块", code: `import math\nmath.sqrt(9)`, explain: "使用时带模块名，来源清楚。" },
+          { title: "导入指定对象", code: `from math import sqrt\nsqrt(9)`, explain: "直接使用导入的函数或类。" },
+          { title: "别名", code: `import pandas as pd`, explain: "as 给模块起短名，常见于 numpy、pandas。" }
+        ]},
+        { title: "包和文件", items: [
+          { title: "导入本地文件", code: `# utils.py 中有函数 clean\nfrom utils import clean`, explain: "同目录 Python 文件可以作为模块导入。" },
+          { title: "包目录", code: `mypkg/\n  __init__.py\n  tools.py`, explain: "带 __init__.py 的目录通常作为包使用。" },
+          { title: "避免循环导入", code: `# a.py import b\n# b.py import a`, explain: "两个模块互相导入容易导致初始化不完整。" }
+        ]},
+        { title: "安装与定位", items: [
+          { title: "安装第三方包", code: `pip install requests`, explain: "安装后才能 import requests。" },
+          { title: "查看模块位置", code: `import requests\nprint(requests.__file__)`, explain: "用于确认实际导入的是哪个文件。" }
+        ]}
+      ],
+      "日期时间": [
+        { title: "获取时间", items: [
+          { title: "当前日期时间", code: `from datetime import datetime\nnow = datetime.now()`, explain: "返回当前本地日期和时间。" },
+          { title: "当前日期", code: `from datetime import date\ntoday = date.today()`, explain: "只需要年月日时用 date。" },
+          { title: "时间差", code: `from datetime import timedelta\ntomorrow = today + timedelta(days=1)`, explain: "timedelta 表示一段时间，可做日期加减。" }
+        ]},
+        { title: "格式转换", items: [
+          { title: "时间转字符串", code: `text = now.strftime("%Y-%m-%d %H:%M:%S")`, explain: "strftime 按模板输出字符串。" },
+          { title: "字符串转时间", code: `dt = datetime.strptime("2026-05-13", "%Y-%m-%d")`, explain: "strptime 按模板解析字符串；模板必须匹配。" },
+          { title: "ISO 格式", code: `now.isoformat()\ndatetime.fromisoformat("2026-05-13T18:30:00")`, explain: "ISO 格式常见于接口和日志。" }
+        ]},
+        { title: "常用格式符", items: [
+          { title: "年月日时分秒", code: `%Y  # 四位年份\n%m  # 月\n%d  # 日\n%H  # 24小时\n%M  # 分钟\n%S  # 秒`, explain: "格式化和解析都使用这些占位符。" }
+        ]}
+      ],
+      "正则": [
+        { title: "常用函数", items: [
+          { title: "查找第一个", code: `match = re.search(r"\\d+", text)`, explain: "在任意位置查找，找到返回匹配对象，找不到返回 None。" },
+          { title: "从开头匹配", code: `match = re.match(r"\\d+", text)`, explain: "只从字符串开头尝试匹配。" },
+          { title: "查找全部", code: `items = re.findall(r"\\d+", text)`, explain: "返回所有匹配结果列表。" },
+          { title: "替换", code: `clean = re.sub(r"\\s+", " ", text)`, explain: "把连续空白替换成一个空格。" }
+        ]},
+        { title: "常用符号", items: [
+          { title: "字符类", code: `\\d  # 数字\n\\w  # 字母数字下划线\n\\s  # 空白\n.   # 任意字符`, explain: "反斜杠在 Python 字符串中建议配合 r 原始字符串。" },
+          { title: "数量词", code: `*   # 0次或多次\n+   # 1次或多次\n?   # 0次或1次\n{3} # 正好3次`, explain: "控制前一个模式出现次数。" },
+          { title: "边界", code: `^abc\nend$`, explain: "^ 匹配开头，$ 匹配结尾。" }
+        ]},
+        { title: "分组", items: [
+          { title: "提取分组", code: `m = re.search(r"(\\d{4})-(\\d{2})", text)\nyear = m.group(1)\nmonth = m.group(2)`, explain: "括号创建分组，group(1) 取第一个分组。" },
+          { title: "命名分组", code: `m = re.search(r"(?P<year>\\d{4})", text)\nyear = m.group("year")`, explain: "命名分组让提取含义更清晰。" }
+        ]}
+      ],
+      "环境": [
+        { title: "虚拟环境", items: [
+          { title: "创建", code: `python -m venv .venv`, explain: "在项目中创建独立环境目录。" },
+          { title: "Windows 激活", code: `.venv\\Scripts\\activate`, explain: "激活后 pip 会安装到这个项目环境里。" },
+          { title: "macOS/Linux 激活", code: `source .venv/bin/activate`, explain: "不同系统激活脚本路径不同。" }
+        ]},
+        { title: "pip", items: [
+          { title: "安装包", code: `pip install requests`, explain: "安装第三方库。" },
+          { title: "指定版本", code: `pip install requests==2.32.0`, explain: "固定版本，减少环境差异。" },
+          { title: "升级包", code: `pip install -U requests`, explain: "-U 表示 upgrade。" }
+        ]},
+        { title: "依赖文件", items: [
+          { title: "导出依赖", code: `pip freeze > requirements.txt`, explain: "记录当前环境安装的包和版本。" },
+          { title: "安装依赖", code: `pip install -r requirements.txt`, explain: "按文件恢复依赖。" }
+        ]}
+      ],
+      "布尔值": [
+        { title: "真假值", items: [
+          { title: "布尔字面量", code: `True\nFalse`, explain: "首字母必须大写。" },
+          { title: "逻辑运算", code: `a and b\na or b\nnot a`, explain: "and 同时满足，or 任一满足，not 取反。" },
+          { title: "比较产生布尔值", code: `age >= 18\nname == "Ada"`, explain: "比较表达式结果是 True 或 False。" }
+        ]},
+        { title: "容器真假", items: [
+          { title: "空值为 False", code: `bool("")\nbool([])\nbool({})\nbool(None)`, explain: "空字符串、空容器、None 都是假值。" },
+          { title: "默认值写法", code: `display_name = name or "Guest"`, explain: "name 为假值时使用 Guest。" }
+        ]}
+      ],
+      "空值": [
+        { title: "None 判断", items: [
+          { title: "是 None", code: `if value is None:\n    print("missing")`, explain: "判断 None 推荐用 is。" },
+          { title: "不是 None", code: `if value is not None:\n    print(value)`, explain: "用于区分 None 和 0、空字符串、空列表。" },
+          { title: "函数默认返回", code: `def log(text):\n    print(text)\n\nresult = log("hi")`, explain: "没有 return 的函数返回 None。" }
+        ]},
+        { title: "常见场景", items: [
+          { title: "默认参数", code: `def add_item(item, items=None):\n    if items is None:\n        items = []`, explain: "用 None 避免可变默认参数共享。" },
+          { title: "字典缺失值", code: `value = data.get("key")\nif value is None:\n    print("not found")`, explain: "get 不给默认值时，缺失返回 None。" }
+        ]}
+      ],
+      "路径": [
+        { title: "Path 对象", items: [
+          { title: "创建路径", code: `from pathlib import Path\npath = Path("data") / "input.txt"`, explain: "/ 用于拼接路径片段。" },
+          { title: "路径组成", code: `path.name\npath.stem\npath.suffix\npath.parent`, explain: "分别取文件名、不带后缀文件名、后缀、父目录。" },
+          { title: "绝对路径", code: `path.resolve()`, explain: "得到规范化后的绝对路径。" }
+        ]},
+        { title: "判断与创建", items: [
+          { title: "是否存在", code: `path.exists()\npath.is_file()\npath.is_dir()`, explain: "判断路径是否存在、是否文件、是否目录。" },
+          { title: "创建目录", code: `Path("output").mkdir(parents=True, exist_ok=True)`, explain: "parents=True 创建多级目录；exist_ok=True 已存在不报错。" }
+        ]},
+        { title: "遍历文件", items: [
+          { title: "匹配文件", code: `for file in Path("data").glob("*.csv"):\n    print(file)`, explain: "glob 查找当前目录匹配文件。" },
+          { title: "递归匹配", code: `for file in Path("data").rglob("*.py"):\n    print(file)`, explain: "rglob 会进入子目录递归查找。" }
+        ]}
+      ],
+      "迭代器": [
+        { title: "基本协议", items: [
+          { title: "创建迭代器", code: `it = iter([1, 2, 3])`, explain: "iter 返回一个能逐个取值的对象。" },
+          { title: "取下一个", code: `next(it)`, explain: "每次调用前进一步。" },
+          { title: "默认值", code: `next(it, None)`, explain: "取完时返回 None，避免 StopIteration。" }
+        ]},
+        { title: "和 for 的关系", items: [
+          { title: "for 自动迭代", code: `for item in items:\n    print(item)`, explain: "for 内部会调用 iter 和 next。" },
+          { title: "迭代器会消耗", code: `it = iter(items)\nlist(it)\nlist(it)  # 第二次通常为空`, explain: "迭代器被取完后不会自动回到开头。" }
+        ]}
+      ],
+      "生成器": [
+        { title: "yield 函数", items: [
+          { title: "定义生成器", code: `def count_up(n):\n    for i in range(n):\n        yield i`, explain: "函数里出现 yield，调用后得到生成器对象。" },
+          { title: "遍历生成器", code: `for num in count_up(3):\n    print(num)`, explain: "每次循环执行到 yield 产出一个值，然后暂停。" },
+          { title: "手动 next", code: `gen = count_up(3)\nnext(gen)`, explain: "生成器也是迭代器，可以用 next 取值。" }
+        ]},
+        { title: "生成器表达式", items: [
+          { title: "圆括号写法", code: `squares = (x * x for x in nums)`, explain: "惰性生成，不一次性创建完整列表。" },
+          { title: "配合 sum", code: `total = sum(x * x for x in nums)`, explain: "很多函数可直接接收生成器表达式。" }
+        ]}
+      ],
+      "装饰器": [
+        { title: "使用与等价形式", items: [
+          { title: "@ 写法", code: `@timer\ndef run():\n    return "ok"`, explain: "把 run 函数传给 timer，并用返回值替换 run。" },
+          { title: "等价形式", code: `def run():\n    return "ok"\n\nrun = timer(run)`, explain: "装饰器本质就是函数包装。" }
+        ]},
+        { title: "自己写装饰器", items: [
+          { title: "通用包装", code: `from functools import wraps\n\ndef debug(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        print("call", func.__name__)\n        return func(*args, **kwargs)\n    return wrapper`, explain: "*args 和 **kwargs 保留原函数参数；wraps 保留原函数名称等信息。" },
+          { title: "带参数装饰器", code: `def repeat(n):\n    def deco(func):\n        def wrapper(*args, **kwargs):\n            for _ in range(n):\n                result = func(*args, **kwargs)\n            return result\n        return wrapper\n    return deco`, explain: "装饰器带参数时，需要多包一层函数。" }
+        ]}
+      ],
+      "类型标注": [
+        { title: "函数标注", items: [
+          { title: "参数和返回值", code: `def greet(name: str) -> str:\n    return f"Hi, {name}"`, explain: "冒号后是参数类型，箭头后是返回类型。" },
+          { title: "无返回值", code: `def log(text: str) -> None:\n    print(text)`, explain: "返回 None 的函数可标注 -> None。" }
+        ]},
+        { title: "容器标注", items: [
+          { title: "列表和字典", code: `names: list[str] = []\nscores: dict[str, int] = {}`, explain: "Python 3.9+ 可直接用 list[str] 这种写法。" },
+          { title: "可选类型", code: `name: str | None = None`, explain: "表示可能是 str，也可能是 None。" },
+          { title: "类型别名", code: `User = dict[str, str | int]`, explain: "复杂类型可起别名，减少重复。" }
+        ]}
+      ],
+      "命令行参数": [
+        { title: "基础 argparse", items: [
+          { title: "读取参数", code: `import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument("--name")\nargs = parser.parse_args()\nprint(args.name)`, explain: "运行时传 --name Ada，args.name 就是 Ada。" },
+          { title: "类型和默认值", code: `parser.add_argument("--limit", type=int, default=10)`, explain: "type 转换类型；default 是没传参数时的值。" },
+          { title: "必填参数", code: `parser.add_argument("--input", required=True)`, explain: "required=True 表示必须传。" }
+        ]},
+        { title: "开关和位置参数", items: [
+          { title: "布尔开关", code: `parser.add_argument("--verbose", action="store_true")`, explain: "传了 --verbose 为 True，不传为 False。" },
+          { title: "位置参数", code: `parser.add_argument("filename")`, explain: "不带 -- 的参数，按位置读取。" },
+          { title: "选项限制", code: `parser.add_argument("--mode", choices=["dev", "prod"])`, explain: "只允许传 choices 中的值。" }
+        ]}
+      ]
+    });
+
+    Object.assign(detailSections, {
+      "遍历": [
+        { title: "基础遍历", items: [
+          { title: "遍历列表", code: `for item in items:\n    print(item)`, explain: "每次从列表取一个元素放进 item。" },
+          { title: "遍历字符串", code: `for char in text:\n    print(char)`, explain: "字符串可迭代，每次拿一个字符。" },
+          { title: "遍历 range", code: `for i in range(start, stop, step):\n    print(i)`, explain: "从 start 到 stop 前结束，按 step 递增或递减。" },
+          { title: "while 循环", code: `while condition:\n    do_something()`, explain: "条件为 True 时持续执行，适合不知道循环次数的场景。" }
+        ]},
+        { title: "字典遍历", items: [
+          { title: "遍历 key", code: `for key in data:\n    print(key)`, explain: "直接遍历字典得到 key。" },
+          { title: "遍历 value", code: `for value in data.values():\n    print(value)`, explain: "只关心值时用 values。" },
+          { title: "遍历 key/value", code: `for key, value in data.items():\n    print(key, value)`, explain: "items 每次返回一对 key 和 value。" }
+        ]},
+        { title: "组合遍历", items: [
+          { title: "带索引", code: `for index, item in enumerate(items):\n    print(index, item)`, explain: "enumerate 同时返回索引和元素。" },
+          { title: "指定索引起点", code: `for index, item in enumerate(items, start=1):\n    print(index, item)`, explain: "start=1 让索引从 1 开始。" },
+          { title: "并行遍历", code: `for name, score in zip(names, scores):\n    print(name, score)`, explain: "zip 按位置配对多个序列，长度以最短序列为准。" },
+          { title: "索引 + 并行", code: `for i, (name, score) in enumerate(zip(names, scores)):\n    print(i, name, score)`, explain: "外层 enumerate 给索引，内层 zip 给配对值。" }
+        ]},
+        { title: "嵌套遍历", items: [
+          { title: "二维列表", code: `for row in matrix:\n    for value in row:\n        print(value)`, explain: "外层按行遍历，内层遍历每行元素。" },
+          { title: "列表里的字典", code: `for user in users:\n    print(user["name"], user["age"])`, explain: "接口数据常是 list[dict]，每个 user 是一条记录。" },
+          { title: "字典里的列表", code: `for group, members in teams.items():\n    for member in members:\n        print(group, member)`, explain: "先遍历分组，再遍历组内成员。" }
+        ]},
+        { title: "控制循环", items: [
+          { title: "跳出循环", code: `for item in items:\n    if item == target:\n        break`, explain: "break 立即结束整个循环。" },
+          { title: "跳过本次", code: `for item in items:\n    if item is None:\n        continue\n    handle(item)`, explain: "continue 跳过本次循环，继续下一次。" },
+          { title: "循环 else", code: `for item in items:\n    if item == target:\n        break\nelse:\n    print("not found")`, explain: "for 没有被 break 打断时执行 else。" }
+        ]}
+      ],
+      "条件判断": [
+        { title: "分支结构", items: [
+          { title: "单分支", code: `if condition:\n    do_something()`, explain: "条件为 True 才执行缩进块。" },
+          { title: "双分支", code: `if condition:\n    a()\nelse:\n    b()`, explain: "条件不成立时执行 else。" },
+          { title: "多分支", code: `if score >= 90:\n    level = "A"\nelif score >= 60:\n    level = "B"\nelse:\n    level = "C"`, explain: "从上到下判断，命中一个分支后结束。" }
+        ]},
+        { title: "比较和逻辑", items: [
+          { title: "比较运算", code: `a == b\na != b\na > b\na <= b`, explain: "比较结果是 True 或 False。" },
+          { title: "范围判断", code: `if 0 <= score <= 100:\n    print("valid")`, explain: "Python 支持链式比较。" },
+          { title: "组合条件", code: `if age >= 18 and has_ticket:\n    enter()`, explain: "and 同时满足，or 任一满足，not 取反。" }
+        ]},
+        { title: "常见判断", items: [
+          { title: "判空", code: `if items:\n    print("not empty")`, explain: "空列表、空字典、空字符串为 False。" },
+          { title: "判断 None", code: `if value is None:\n    print("missing")`, explain: "None 用 is 判断。" },
+          { title: "成员判断", code: `if key in data:\n    print(data[key])`, explain: "in 可判断元素、子串、字典键。" }
+        ]}
+      ],
+      "推导式": [
+        { title: "列表推导式", items: [
+          { title: "基础公式", code: `[表达式 for 变量 in 可迭代对象]`, explain: "对每个元素执行表达式，生成新列表。" },
+          { title: "带条件筛选", code: `[x * 2 for x in nums if x > 0]`, explain: "只处理满足 x > 0 的元素。" },
+          { title: "if/else 表达式", code: `["pass" if x >= 60 else "fail" for x in scores]`, explain: "条件表达式写在 for 前面，用于决定生成什么值。" }
+        ]},
+        { title: "字典和集合推导式", items: [
+          { title: "字典推导式", code: `{user["id"]: user["name"] for user in users}`, explain: "每次生成一个 key/value。" },
+          { title: "集合推导式", code: `{name.lower() for name in names}`, explain: "生成集合，并自动去重。" },
+          { title: "过滤字典", code: `{k: v for k, v in data.items() if v is not None}`, explain: "遍历原字典，只保留值不是 None 的项。" }
+        ]},
+        { title: "嵌套推导式", items: [
+          { title: "展开二维列表", code: `[value for row in matrix for value in row]`, explain: "for 的顺序和普通嵌套循环一致：先 row 后 value。" },
+          { title: "二维转换", code: `[[value * 2 for value in row] for row in matrix]`, explain: "内层生成一行，外层生成所有行。" }
+        ]}
+      ],
+      "切片": [
+        { title: "公式", items: [
+          { title: "完整格式", code: `seq[start:end:step]`, explain: "从 start 开始，到 end 前结束，每隔 step 取一个。" },
+          { title: "省略写法", code: `seq[:end]\nseq[start:]\nseq[:]`, explain: "省略 start 表示从头，省略 end 表示到尾，[:] 常用于浅拷贝。" }
+        ]},
+        { title: "常用场景", items: [
+          { title: "前几个/后几个", code: `items[:3]\nitems[-3:]`, explain: "取前三个和后三个。" },
+          { title: "去头去尾", code: `items[1:]\nitems[:-1]`, explain: "去掉第一个或最后一个元素。" },
+          { title: "反转", code: `items[::-1]`, explain: "步长为 -1，从右往左取。" },
+          { title: "隔一个取", code: `items[::2]`, explain: "每隔 2 个位置取一个。" }
+        ]},
+        { title: "注意点", items: [
+          { title: "切片不易越界", code: `items[:999]`, explain: "切片范围超出通常不会报错，只返回能取到的部分。" },
+          { title: "浅拷贝", code: `copy_items = items[:]`, explain: "只复制外层；嵌套对象仍共享。" }
+        ]}
+      ],
+      "解包": [
+        { title: "基础解包", items: [
+          { title: "固定数量", code: `a, b = pair`, explain: "右侧两个值分别赋给 a 和 b。" },
+          { title: "交换变量", code: `a, b = b, a`, explain: "不用临时变量交换。" },
+          { title: "忽略值", code: `name, _ = user`, explain: "_ 常表示这个值不用。" }
+        ]},
+        { title: "星号解包", items: [
+          { title: "收集剩余", code: `first, *rest = items`, explain: "first 接第一个，rest 接剩余列表。" },
+          { title: "收集中间", code: `first, *middle, last = items`, explain: "first 接头，last 接尾，middle 接中间。" },
+          { title: "合并列表", code: `merged = [*a, *b]`, explain: "* 把列表元素展开到新列表里。" }
+        ]},
+        { title: "函数参数展开", items: [
+          { title: "展开位置参数", code: `args = [1, 2]\nadd(*args)`, explain: "等价于 add(1, 2)。" },
+          { title: "展开关键字参数", code: `kwargs = {"name": "Ada"}\ngreet(**kwargs)`, explain: "等价于 greet(name=\"Ada\")。" }
+        ]}
+      ],
+      "排序": [
+        { title: "基础排序", items: [
+          { title: "返回新列表", code: `new_items = sorted(items)`, explain: "不修改原列表。" },
+          { title: "原地排序", code: `items.sort()`, explain: "修改原列表，返回 None。" },
+          { title: "倒序", code: `sorted(items, reverse=True)`, explain: "reverse=True 从大到小。" }
+        ]},
+        { title: "key 排序", items: [
+          { title: "按字段排序", code: `sorted(users, key=lambda u: u["age"])`, explain: "key 函数返回排序依据。" },
+          { title: "按字符串长度", code: `sorted(names, key=len)`, explain: "len 作为 key，按长度排序。" },
+          { title: "多字段排序", code: `sorted(users, key=lambda u: (u["city"], u["age"]))`, explain: "先按 city，再按 age。" }
+        ]},
+        { title: "常见坑", items: [
+          { title: "None 混入排序", code: `sorted(items, key=lambda x: x is None)`, explain: "包含 None 和数字/字符串直接排序可能 TypeError，要先处理 key。" },
+          { title: "字典列表缺字段", code: `sorted(users, key=lambda u: u.get("age", 0))`, explain: "用 get 提供默认值，避免 KeyError。" }
+        ]}
+      ],
+      "去重": [
+        { title: "基础去重", items: [
+          { title: "不保序", code: `unique = list(set(items))`, explain: "最快但顺序可能变化。" },
+          { title: "保序", code: `unique = list(dict.fromkeys(items))`, explain: "保留第一次出现顺序。" },
+          { title: "字符串去重", code: `unique_chars = "".join(dict.fromkeys(text))`, explain: "按首次出现顺序保留字符。" }
+        ]},
+        { title: "对象去重", items: [
+          { title: "按 id 去重", code: `seen = set()\nresult = []\nfor user in users:\n    if user["id"] not in seen:\n        seen.add(user["id"])\n        result.append(user)`, explain: "用 seen 记录已经出现过的 id。" },
+          { title: "保留最后一次", code: `by_id = {user["id"]: user for user in users}\nresult = list(by_id.values())`, explain: "字典同 key 会覆盖，最终保留最后一次出现。" }
+        ]}
+      ],
+      "嵌套访问": [
+        { title: "直接访问", items: [
+          { title: "字典套字典", code: `name = data["user"]["name"]`, explain: "先取 user，再取 name。" },
+          { title: "列表套字典", code: `title = rows[0]["title"]`, explain: "先取第 0 条记录，再取 title 字段。" },
+          { title: "字典套列表", code: `first = data["items"][0]`, explain: "先取 items 列表，再取第一个元素。" }
+        ]},
+        { title: "安全访问", items: [
+          { title: "分层 get", code: `user = data.get("user", {})\nname = user.get("name", "")`, explain: "每层都提供默认值，避免 KeyError。" },
+          { title: "列表判空", code: `items = data.get("items", [])\nfirst = items[0] if items else None`, explain: "取列表元素前先确认非空。" }
+        ]},
+        { title: "修改嵌套值", items: [
+          { title: "修改字段", code: `data["user"]["name"] = "Ada"`, explain: "直接给内层字段重新赋值。" },
+          { title: "追加记录", code: `data["items"].append({"id": 1})`, explain: "内层是列表时可用 append。" }
+        ]}
+      ],
+      "类型转换": [
+        { title: "基础类型", items: [
+          { title: "转数字", code: `int("42")\nfloat("3.14")`, explain: "字符串格式不合法会 ValueError。" },
+          { title: "转字符串", code: `str(42)\nrepr(text)`, explain: "str 面向展示，repr 更适合调试看隐藏字符。" },
+          { title: "转布尔", code: `bool(value)`, explain: "空值为 False，非空通常为 True。" }
+        ]},
+        { title: "容器转换", items: [
+          { title: "转列表/集合", code: `list(values)\nset(values)`, explain: "list 保留序列，set 去重但无序。" },
+          { title: "键值对转字典", code: `dict([("name", "Ada"), ("age", 18)])`, explain: "二元组序列可转成字典。" },
+          { title: "字典视图转列表", code: `list(data.keys())\nlist(data.values())\nlist(data.items())`, explain: "需要索引或序列操作时再转列表。" }
+        ]},
+        { title: "JSON 转换", items: [
+          { title: "字符串和对象", code: `data = json.loads(text)\ntext = json.dumps(data, ensure_ascii=False)`, explain: "JSON 字符串和 Python 对象之间转换。" }
+        ]}
+      ],
+      "格式化": [
+        { title: "f-string", items: [
+          { title: "插入变量", code: `f"{name}: {score}"`, explain: "花括号内写变量或表达式。" },
+          { title: "表达式", code: `f"{name.upper()} has {len(items)} items"`, explain: "花括号里可以调用函数和方法。" },
+          { title: "调试写法", code: `f"{value=}"`, explain: "会输出 value=实际值，适合快速调试。" }
+        ]},
+        { title: "数字格式", items: [
+          { title: "小数位", code: `f"{price:.2f}"`, explain: "保留两位小数。" },
+          { title: "百分比", code: `f"{ratio:.1%}"`, explain: "按百分比显示，保留一位小数。" },
+          { title: "千分位", code: `f"{amount:,}"`, explain: "给数字加千分位分隔符。" },
+          { title: "补零", code: `f"{num:03d}"`, explain: "整数至少 3 位，不足补 0。" }
+        ]},
+        { title: "对齐", items: [
+          { title: "左右居中", code: `f"{name:<10}"\nf"{name:>10}"\nf"{name:^10}"`, explain: "< 左对齐，> 右对齐，^ 居中。" }
+        ]}
+      ],
+      "上下文": [
+        { title: "with 公式", items: [
+          { title: "通用结构", code: `with 资源表达式 as 名字:\n    使用资源`, explain: "进入时获取资源，离开时自动清理资源。" },
+          { title: "文件读取", code: `with open("data.txt", "r", encoding="utf-8") as f:\n    text = f.read()`, explain: "with 结束后自动关闭文件。" },
+          { title: "多个资源", code: `with open("in.txt") as src, open("out.txt", "w") as dst:\n    dst.write(src.read())`, explain: "一个 with 可以同时管理多个资源。" }
+        ]},
+        { title: "常见场景", items: [
+          { title: "锁/连接/临时资源", code: `with lock:\n    update_shared_data()`, explain: "很多对象支持 with，用法取决于对象自己的上下文管理协议。" },
+          { title: "自己实现", code: `def __enter__(self):\n    return self\n\ndef __exit__(self, exc_type, exc, tb):\n    self.close()`, explain: "对象实现 __enter__ 和 __exit__ 后可用于 with。" }
+        ]}
+      ],
+      "函数式": [
+        { title: "lambda", items: [
+          { title: "基础格式", code: `lambda 参数: 返回值`, explain: "lambda 是匿名短函数，只适合简单表达式。" },
+          { title: "排序 key", code: `sorted(users, key=lambda u: u["age"])`, explain: "每个 user 交给 lambda，返回 age 作为排序依据。" },
+          { title: "多参数", code: `add = lambda a, b: a + b`, explain: "可以有多个参数，但复杂逻辑建议用 def。" }
+        ]},
+        { title: "map/filter", items: [
+          { title: "map 转换", code: `result = list(map(lambda x: x * 2, nums))`, explain: "对每个元素做转换。" },
+          { title: "filter 筛选", code: `result = list(filter(lambda x: x > 0, nums))`, explain: "只保留判断为 True 的元素。" },
+          { title: "替代写法", code: `[x * 2 for x in nums]\n[x for x in nums if x > 0]`, explain: "多数初学场景，推导式更直观。" }
+        ]},
+        { title: "any/all", items: [
+          { title: "任一满足", code: `any(x > 0 for x in nums)`, explain: "只要有一个 True 就返回 True。" },
+          { title: "全部满足", code: `all(x > 0 for x in nums)`, explain: "所有元素都满足才返回 True。" }
+        ]}
+      ],
+      "导入": [
+        { title: "导入公式", items: [
+          { title: "导入模块", code: `import math\nmath.sqrt(9)`, explain: "使用模块名访问内容，来源清楚。" },
+          { title: "导入对象", code: `from math import sqrt\nsqrt(9)`, explain: "只导入需要的对象，可直接使用。" },
+          { title: "别名", code: `import numpy as np`, explain: "给模块起短名。" },
+          { title: "多个导入", code: `from pathlib import Path, PurePath`, explain: "从同一模块导入多个对象。" }
+        ]},
+        { title: "本地模块", items: [
+          { title: "导入同目录文件", code: `# helpers.py\ndef clean(text):\n    return text.strip()\n\n# main.py\nfrom helpers import clean`, explain: "Python 文件可以作为模块导入。" },
+          { title: "导入包内模块", code: `from package.module import func`, explain: "包目录下的模块可用点号路径导入。" }
+        ]},
+        { title: "常见坑", items: [
+          { title: "不要命名冲突", code: `# 不要把自己的文件命名为 json.py、random.py`, explain: "会遮蔽标准库模块，导致 import 到错误文件。" },
+          { title: "少用通配导入", code: `from module import *`, explain: "不容易看出名字来源，也容易覆盖已有变量。" }
+        ]}
+      ],
+      "错误处理": [
+        { title: "基础结构", items: [
+          { title: "try/except", code: `try:\n    value = int(text)\nexcept ValueError:\n    value = 0`, explain: "try 中出错且类型匹配时，执行 except。" },
+          { title: "捕获多个", code: `except (ValueError, TypeError) as error:\n    print(error)`, explain: "多个错误类型可写成元组。" },
+          { title: "兜底捕获", code: `except Exception as error:\n    print(error)`, explain: "兜底捕获要谨慎，避免吞掉未知问题。" }
+        ]},
+        { title: "else/finally/raise", items: [
+          { title: "else", code: `try:\n    result = run()\nexcept RuntimeError:\n    result = None\nelse:\n    save(result)`, explain: "try 没有异常时执行 else。" },
+          { title: "finally", code: `try:\n    run()\nfinally:\n    cleanup()`, explain: "无论是否异常都会执行。" },
+          { title: "raise", code: `raise ValueError("invalid input")`, explain: "主动抛出错误，让调用者知道输入不合法。" }
+        ]}
+      ],
+      "调试打印": [
+        { title: "print 调试", items: [
+          { title: "打印变量", code: `print("value =", value)`, explain: "快速查看变量当前值。" },
+          { title: "f-string 调试", code: `print(f"{value=}")`, explain: "同时打印变量名和值。" },
+          { title: "查看类型", code: `print(type(value))`, explain: "定位 TypeError 时很常用。" }
+        ]},
+        { title: "看清内容", items: [
+          { title: "repr", code: `print(repr(text))`, explain: "显示换行、空格、制表符等隐藏字符。" },
+          { title: "漂亮打印", code: `from pprint import pprint\npprint(data)`, explain: "适合查看嵌套列表/字典。" }
+        ]},
+        { title: "断点", items: [
+          { title: "breakpoint", code: `breakpoint()`, explain: "程序运行到这里暂停，进入调试器。" },
+          { title: "条件断点思路", code: `if user["id"] == target_id:\n    breakpoint()`, explain: "只在关心的数据出现时暂停。" }
+        ]}
+      ],
+      "成员判断": [
+        { title: "in / not in", items: [
+          { title: "列表", code: `if item in items:\n    print("found")`, explain: "判断元素是否在列表里。" },
+          { title: "字符串", code: `if "py" in text:\n    print("contains")`, explain: "判断子字符串是否存在。" },
+          { title: "字典", code: `if key in data:\n    print(data[key])`, explain: "对字典判断的是 key，不是 value。" },
+          { title: "集合", code: `if tag in tags:\n    print("yes")`, explain: "集合适合大量成员判断。" }
+        ]},
+        { title: "反向判断", items: [
+          { title: "not in", code: `if name not in users:\n    users.append(name)`, explain: "不存在时再添加。" }
+        ]}
+      ],
+      "合并更新": [
+        { title: "列表", items: [
+          { title: "生成新列表", code: `merged = a + b`, explain: "不修改 a 和 b。" },
+          { title: "原地扩展", code: `a.extend(b)`, explain: "把 b 的元素加到 a 末尾。" },
+          { title: "解包合并", code: `merged = [*a, *b, extra]`, explain: "可在合并时插入额外元素。" }
+        ]},
+        { title: "字典", items: [
+          { title: "update", code: `data.update(extra)`, explain: "原地更新；同名键被 extra 覆盖。" },
+          { title: "解包", code: `merged = {**base, **extra}`, explain: "返回新字典。" },
+          { title: "管道运算", code: `merged = base | extra`, explain: "Python 3.9+ 支持字典 | 合并。" }
+        ]},
+        { title: "集合", items: [
+          { title: "并集", code: `all_tags = a | b`, explain: "合并两个集合并去重。" },
+          { title: "原地更新", code: `a.update(b)`, explain: "把 b 的元素加入 a。" }
+        ]}
+      ],
+      "复制拷贝": [
+        { title: "浅拷贝", items: [
+          { title: "列表", code: `b = a.copy()\nb = a[:]`, explain: "复制外层列表。" },
+          { title: "字典", code: `new_data = data.copy()`, explain: "复制外层字典。" },
+          { title: "集合", code: `new_tags = tags.copy()`, explain: "复制集合。" }
+        ]},
+        { title: "深拷贝", items: [
+          { title: "嵌套结构", code: `from copy import deepcopy\nsafe = deepcopy(data)`, explain: "内层嵌套对象也复制，避免联动修改。" },
+          { title: "浅拷贝联动示例", code: `a = [[1]]\nb = a.copy()\nb[0].append(2)`, explain: "b[0] 和 a[0] 指向同一个内层列表。" }
+        ]}
+      ],
+      "计数统计": [
+        { title: "基础统计", items: [
+          { title: "长度", code: `len(items)`, explain: "统计容器元素数量。" },
+          { title: "求和/最大/最小", code: `sum(nums)\nmax(nums)\nmin(nums)`, explain: "用于数字序列。" },
+          { title: "列表 count", code: `items.count(value)`, explain: "统计某个值出现次数。" }
+        ]},
+        { title: "Counter", items: [
+          { title: "频次统计", code: `from collections import Counter\ncounts = Counter(words)`, explain: "返回类似字典的计数器。" },
+          { title: "最高频", code: `counts.most_common(3)`, explain: "返回出现次数最多的前三项。" },
+          { title: "取某项次数", code: `counts["python"]`, explain: "不存在的 key 返回 0。" }
+        ]}
+      ],
+      "分组": [
+        { title: "defaultdict 分组", items: [
+          { title: "按字段分组", code: `from collections import defaultdict\ngroups = defaultdict(list)\nfor user in users:\n    groups[user["city"]].append(user)`, explain: "同一个 city 的用户放进同一个列表。" },
+          { title: "按首字母分组", code: `groups = defaultdict(list)\nfor word in words:\n    groups[word[0]].append(word)`, explain: "分组 key 可以是计算出来的。" }
+        ]},
+        { title: "普通 dict 分组", items: [
+          { title: "setdefault", code: `groups = {}\nfor user in users:\n    city = user["city"]\n    groups.setdefault(city, []).append(user)`, explain: "key 不存在时先创建默认空列表。" },
+          { title: "统计分组数量", code: `{city: len(members) for city, members in groups.items()}`, explain: "遍历分组结果，计算每组数量。" }
+        ]}
+      ],
+      "函数调用": [
+        { title: "参数传递", items: [
+          { title: "位置参数", code: `send("Ada", 18)`, explain: "按函数定义顺序传入。" },
+          { title: "关键字参数", code: `send(name="Ada", age=18)`, explain: "按参数名传入，顺序更清楚。" },
+          { title: "混合传参", code: `send("Ada", age=18)`, explain: "位置参数要放在关键字参数前面。" }
+        ]},
+        { title: "展开参数", items: [
+          { title: "展开列表/元组", code: `args = ["Ada", 18]\nsend(*args)`, explain: "* 展开成位置参数。" },
+          { title: "展开字典", code: `kwargs = {"name": "Ada", "age": 18}\nsend(**kwargs)`, explain: "** 展开成关键字参数。" },
+          { title: "默认值覆盖", code: `options = {"age": 18}\nsend("Ada", **options)`, explain: "常用于把配置字典传给函数。" }
+        ]}
+      ],
+      "HTTP请求": [
+        { title: "GET", items: [
+          { title: "基础 GET", code: `import requests\nresponse = requests.get(url)\nprint(response.status_code)`, explain: "向 url 发送 GET 请求，status_code 是 HTTP 状态码。" },
+          { title: "查询参数", code: `requests.get(url, params={"q": "python", "page": 1})`, explain: "params 会自动拼接到 URL 查询字符串。" },
+          { title: "请求头", code: `requests.get(url, headers={"User-Agent": "demo"})`, explain: "headers 用于传请求头。" }
+        ]},
+        { title: "响应处理", items: [
+          { title: "JSON 响应", code: `data = response.json()`, explain: "把 JSON 响应转成 Python dict/list。" },
+          { title: "文本响应", code: `text = response.text`, explain: "获取响应文本内容。" },
+          { title: "抛出 HTTP 错误", code: `response.raise_for_status()`, explain: "状态码是 4xx/5xx 时抛异常。" }
+        ]},
+        { title: "POST", items: [
+          { title: "提交 JSON", code: `requests.post(url, json={"name": "Ada"})`, explain: "json 参数会自动序列化并设置 JSON 请求头。" },
+          { title: "提交表单", code: `requests.post(url, data={"name": "Ada"})`, explain: "data 常用于表单编码。" },
+          { title: "超时", code: `requests.get(url, timeout=10)`, explain: "避免请求一直卡住。" }
+        ]}
+      ],
+      "测试断言": [
+        { title: "assert", items: [
+          { title: "基础断言", code: `assert add(1, 2) == 3`, explain: "条件为 False 时抛 AssertionError。" },
+          { title: "附带信息", code: `assert age >= 0, "age must be positive"`, explain: "断言失败时显示提示信息。" },
+          { title: "判断异常", code: `try:\n    int(\"bad\")\nexcept ValueError:\n    pass\nelse:\n    assert False, \"should raise ValueError\"`, explain: "不用测试框架时可手动检查异常。" }
+        ]},
+        { title: "pytest 风格", items: [
+          { title: "测试函数", code: `def test_add():\n    assert add(1, 2) == 3`, explain: "pytest 会自动发现 test_ 开头的函数。" },
+          { title: "测试异常", code: `import pytest\n\ndef test_parse_error():\n    with pytest.raises(ValueError):\n        int("bad")`, explain: "pytest.raises 用于断言会抛出指定异常。" }
+        ]}
+      ]
+    });
+
+    const grids = {
+      concept: document.getElementById("conceptGrid"),
+      pattern: document.getElementById("patternGrid")
+    };
+    const searchInput = document.getElementById("searchInput");
+    const countText = document.getElementById("countText");
+    const emptyState = document.getElementById("emptyState");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerMeta = document.getElementById("drawerMeta");
+    const drawerCode = document.getElementById("drawerCode");
+    const drawerNotes = document.getElementById("drawerNotes");
+    const drawerToc = document.getElementById("drawerToc");
+    const drawerContent = document.getElementById("drawerContent");
+    const closeDrawer = document.getElementById("closeDrawer");
+    const copyCode = document.getElementById("copyCode");
+
+    const pyKeywords = new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+    const pyBuiltins = new Set("print len range enumerate zip sorted list dict set tuple str int float bool sum min max open isinstance type next iter super round abs map filter any all input repr".split(" "));
+    const pyToken = /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*|@[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|==|!=|<=|>=|\*\*|\/\/|[+\-*/%=<>|&~:]+)/g;
+    const conceptOrder = ["数字", "布尔值", "空值", "字符串", "列表", "元组", "字典", "集合", "函数", "类", "模块", "环境", "路径", "文件", "数据文件", "JSON", "异常", "日期时间", "正则", "迭代器", "生成器", "装饰器", "类型标注", "命令行参数"];
+    const patternOrder = ["条件判断", "遍历", "推导式", "切片", "解包", "成员判断", "类型转换", "格式化", "排序", "去重", "嵌套访问", "合并更新", "复制拷贝", "计数统计", "分组", "函数调用", "函数式", "导入", "上下文", "读写文件", "错误处理", "调试打印", "HTTP请求", "测试断言"];
+    const orderMap = new Map([...conceptOrder, ...patternOrder].map((name, index) => [name, index]));
+    cards.sort((a, b) => {
+      if (a[0] !== b[0]) return a[0] === "concept" ? -1 : 1;
+      return (orderMap.get(a[1]) ?? 999) - (orderMap.get(b[1]) ?? 999);
+    });
+
+    const mistakeHints = {
+      "字符串": "字符串不可变，replace、strip、lower 等方法都会返回新字符串，记得接收返回值。",
+      "数字": "input() 读到的是字符串，参与计算前要先 int() 或 float()。",
+      "列表": "append 会把参数作为一个元素加入；合并多个元素用 extend。",
+      "元组": "单元素元组必须写逗号：(1,)，不是 (1)。",
+      "字典": "data[key] 在 key 不存在时会 KeyError，不确定时用 get 或先判断 in。",
+      "集合": "{} 是空字典，不是空集合；空集合要写 set()。",
+      "函数": "默认参数不要直接写 [] 或 {}，容易多次调用共享同一个对象。",
+      "类": "实例方法第一个参数要写 self；调用时不用手动传 self。",
+      "文件": "w 模式会覆盖原文件；读写中文文本建议明确 encoding='utf-8'。",
+      "异常": "不要随手 except Exception 后什么都不做，这会隐藏真正的问题。",
+      "模块": "不要把自己的文件命名为 json.py、random.py 这类标准库同名文件。",
+      "数据文件": "JSON 用 load/dump 处理文件对象，loads/dumps 处理字符串。",
+      "日期时间": "strftime 是时间转字符串；strptime 是字符串转时间，两个名字很容易混。",
+      "正则": "正则字符串建议用 r'...'，否则反斜杠可能被 Python 字符串先转义。",
+      "环境": "先确认虚拟环境已激活，再 pip install，否则可能装到别的 Python 环境。",
+      "布尔值": "不要写 true/false，Python 里必须是 True/False。",
+      "空值": "判断 None 用 is / is not，不要用 ==。",
+      "路径": "路径拼接优先用 pathlib 的 /，不要手动拼反斜杠。",
+      "迭代器": "迭代器会被消耗，遍历完后再次遍历通常没有结果。",
+      "生成器": "生成器不会立刻生成全部数据，调试时可用 list(gen) 查看，但这会消耗它。",
+      "装饰器": "装饰器会替换原函数；自己写装饰器时建议用 functools.wraps。",
+      "类型标注": "类型标注不等于运行时类型检查，传错类型通常不会自动报错。",
+      "命令行参数": "argparse 读入的参数默认是字符串，需要数字时写 type=int。",
+      "遍历": "遍历列表时不要一边遍历一边删除元素，容易跳项；可遍历副本或新建结果列表。",
+      "条件判断": "判断 None 用 is；判断空容器可直接 if items。",
+      "推导式": "带 if/else 的条件表达式写在 for 前面；过滤条件 if 写在 for 后面。",
+      "切片": "切片右边界不包含 end；items[1:3] 只取下标 1 和 2。",
+      "解包": "左右数量要匹配；不确定长度时用 *rest 接收剩余值。",
+      "排序": "list.sort() 原地修改并返回 None；需要新列表用 sorted()。",
+      "去重": "set 去重不保序；需要保序用 dict.fromkeys。",
+      "嵌套访问": "连续 data['a']['b'] 任一层缺失都会报错，不确定时分层 get。",
+      "类型转换": "int('3.14') 会报错；小数字符串先 float()。",
+      "格式化": "f-string 前面必须有 f；否则花括号不会被替换。",
+      "上下文": "with 只在代码块内保持资源打开，离开后文件对象通常不能再读写。",
+      "函数式": "map/filter 返回迭代器，想直接查看结果常需要 list()。",
+      "导入": "from module import * 容易污染命名空间，不建议在正式代码里用。",
+      "读写文件": "readlines() 会一次性读入全部行，大文件优先 for line in f。",
+      "错误处理": "finally 总会执行，里面不要随意 return，否则可能覆盖异常或返回值。",
+      "调试打印": "print 调试后记得清理，避免生产输出混乱。",
+      "成员判断": "对字典用 in 判断的是 key，不是 value。",
+      "合并更新": "dict.update 会原地修改原字典；需要新字典用 {**a, **b} 或 a | b。",
+      "复制拷贝": "copy 是浅拷贝，嵌套对象仍共享；嵌套数据用 deepcopy。",
+      "计数统计": "Counter 统计不可哈希对象会报错，例如字典不能直接统计。",
+      "分组": "defaultdict 访问不存在的 key 会创建默认值，调试时注意字典可能被读操作改变。",
+      "函数调用": "位置参数必须放在关键字参数前面。",
+      "HTTP请求": "请求接口一定加 timeout，避免程序无限等待。",
+      "测试断言": "assert 可能被 python -O 优化掉，正式校验不要只依赖 assert。",
+      "JSON": "JSON 标准不支持单引号、注释和尾随逗号；这些都会导致 JSONDecodeError。"
+    };
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightPython(code) {
+      return code.replace(pyToken, token => {
+        const escaped = escapeHtml(token);
+        if (token.startsWith("#")) return `<span class="tok-comment">${escaped}</span>`;
+        if (token.startsWith("@")) return `<span class="tok-decorator">${escaped}</span>`;
+        if (token.startsWith("\"") || token.startsWith("'")) return `<span class="tok-string">${escaped}</span>`;
+        if (/^\d/.test(token)) return `<span class="tok-number">${escaped}</span>`;
+        if (pyKeywords.has(token)) return `<span class="tok-keyword">${escaped}</span>`;
+        if (pyBuiltins.has(token)) return `<span class="tok-builtin">${escaped}</span>`;
+        if (/^[+\-*/%=<>|&~:]+$/.test(token)) return `<span class="tok-operator">${escaped}</span>`;
+        return escaped;
+      });
+    }
+
+    function render(query = "") {
+      grids.concept.innerHTML = "";
+      grids.pattern.innerHTML = "";
+      const normalized = query.trim().toLowerCase();
+      let visible = 0;
+
+      cards.forEach(item => {
+        const [type, zh, en, desc, hint, code, notes, keywords] = item;
+        const haystack = `${zh} ${en} ${desc} ${hint} ${keywords}`.toLowerCase();
+        if (normalized && !haystack.includes(normalized)) return;
+
+        const card = document.createElement("button");
+        card.className = `card ${type}`;
+        card.type = "button";
+        card.innerHTML = `
+          <div class="card-title"><span class="zh">${zh}</span><span class="en">${en}</span></div>
+          <div class="rule"></div>
+          <div class="desc">${desc}</div>
+          <div class="hint">${hint}</div>
+        `;
+        card.addEventListener("click", () => openDrawer(cards.indexOf(item)));
+        grids[type].appendChild(card);
+        visible += 1;
+      });
+
+      countText.textContent = `${visible} / ${cards.length} 张卡片`;
+      emptyState.style.display = visible === 0 ? "block" : "none";
+    }
+
+    function openDrawer(index) {
+      const [type, zh, en, desc, , code, notes] = cards[index];
+      const sections = detailSections[zh] || [];
+      drawerTitle.textContent = zh;
+      drawerMeta.textContent = `${type === "concept" ? "对象与概念" : "常用写法"} · ${en} · ${desc}`;
+      drawerCode.innerHTML = highlightPython(code);
+      drawerNotes.innerHTML = notes.map(note => `<li>${note}</li>`).join("");
+      drawerToc.innerHTML = `
+        <a href="#core">核心模板</a>
+        <a href="#notes">记忆点</a>
+        ${sections.map((section, i) => `<a href="#detail-${i}">${section.title}</a>`).join("")}
+      `;
+      drawerContent.innerHTML = "";
+      sections.forEach((section, sectionIndex) => {
+        const sectionNode = document.createElement("section");
+        sectionNode.className = "detail-section";
+        sectionNode.id = `detail-${sectionIndex}`;
+
+        const heading = document.createElement("h3");
+        heading.textContent = section.title;
+        sectionNode.appendChild(heading);
+
+        section.items.forEach(item => {
+          const formula = document.createElement("div");
+          formula.className = "formula";
+
+          const title = document.createElement("div");
+          title.className = "formula-title";
+          title.textContent = item.title;
+
+          const pre = document.createElement("pre");
+          pre.className = "codebox";
+          const codeNode = document.createElement("code");
+          codeNode.innerHTML = highlightPython(item.code);
+          pre.appendChild(codeNode);
+
+          const explain = document.createElement("p");
+          explain.className = "explain";
+          explain.textContent = item.explain;
+
+          formula.append(title, pre, explain);
+          const mistake = item.mistake || mistakeHints[zh];
+          if (mistake) {
+            const mistakeNode = document.createElement("div");
+            mistakeNode.className = "mistake";
+            mistakeNode.textContent = `易错：${mistake}`;
+            formula.appendChild(mistakeNode);
+          }
+          sectionNode.appendChild(formula);
+        });
+
+        drawerContent.appendChild(sectionNode);
+      });
+      drawerBackdrop.classList.add("open");
+      drawerBackdrop.setAttribute("aria-hidden", "false");
+      drawerBackdrop.querySelector(".drawer").scrollTop = 0;
+      copyCode.textContent = "复制";
+    }
+
+    function close() {
+      drawerBackdrop.classList.remove("open");
+      drawerBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    searchInput.addEventListener("input", event => render(event.target.value));
+    closeDrawer.addEventListener("click", close);
+    drawerBackdrop.addEventListener("click", event => {
+      if (event.target === drawerBackdrop) close();
+    });
+    copyCode.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(drawerCode.textContent);
+      copyCode.textContent = "已复制";
+    });
+    document.addEventListener("keydown", event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.focus();
+      }
+      if (event.key === "Escape") close();
+    });
+
+    render();
+  </script>
+</body>
+</html>
