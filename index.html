@@ -501,9 +501,6 @@
       ["concept", "正则", "re", "匹配、提取、替换", "match · search · findall", `import re\nresult = re.findall(r"\\d+", "A12 B34")`, ["findall 返回所有匹配。", "正则字符串常用 r\"...\"。"], "正则 匹配 提取 替换 re"],
       ["concept", "环境", "venv/pip", "安装包、虚拟环境", "pip install · venv", `python -m venv .venv\npip install requests`, ["不同项目建议使用独立虚拟环境。", "pip 安装的是第三方包。"], "环境 虚拟环境 安装包 pip venv"],
       ["concept", "子进程", "subprocess", "执行外部命令、捕获输出", "run · stdout · returncode", `import subprocess\nresult = subprocess.run(["ls", "-l"], capture_output=True, text=True)\nprint(result.stdout)`, ["run() 是最推荐的用法，替代旧的 os.system()。", "capture_output=True 才能拿到输出。", "检查 result.returncode 判断是否成功（0=成功）。"], "子进程 subprocess 外部命令 shell 执行"],
-      ["concept", "HTTP请求", "requests", "GET/POST、响应处理", "get · post · json()", `import requests\nresp = requests.get("https://api.example.com/data")\ndata = resp.json()`, ["先检查 resp.status_code（200=成功）。", "POST 用 json= 传字典，自动转JSON。", "设置 timeout 避免永久等待。"], "请求 HTTP requests GET POST API"],
-      ["concept", "类型提示", "type hints", "标注参数和返回值类型", "str · int · list[str]", `def greet(name: str, times: int = 1) -> str:\n    return name * times\n\nscores: list[int] = [85, 92, 78]`, ["类型提示不影响运行，是给人和工具看的。", "AI 根据类型提示生成更准确的代码。", "Optional[X] 表示可能是 None。"], "类型提示 type hints 注解 annotation"],
-      ["concept", "命令行参数", "argparse", "让脚本接收参数", "add_argument · parse_args", `import argparse\nparser = argparse.ArgumentParser()\nparser.add_argument("input", help="输入文件")\nparser.add_argument("--output", "-o", default="out.txt")\nargs = parser.parse_args()`, ["位置参数必填，--开头的可选。", "自动生成 --help 帮助信息。", "type=int 可指定参数类型。"], "命令行 参数 argparse CLI 脚本"],
       ["concept", "日志", "logging", "分级输出、替代print调试", "debug · info · warning", `import logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info("处理完成: %s", filename)\nlogging.error("文件不存在: %s", path)`, ["级别从低到高: DEBUG < INFO < WARNING < ERROR。", "生产环境只输出 WARNING 以上。", "比 print 好：可控制级别、可写入文件。"], "日志 logging debug info warning error"],
       ["pattern", "遍历", "for", "列表、字典、带索引", "for x in items:", `for item in items:\n    print(item)\n\nfor index, item in enumerate(items):\n    print(index, item)`, ["enumerate 用于同时拿索引和值。", "字典遍历 key/value 用 items()。"], "遍历 循环 for enumerate"],
       ["pattern", "条件判断", "if", "多分支、空值判断", "if / elif / else", `if score >= 90:\n    level = "A"\nelif score >= 60:\n    level = "B"\nelse:\n    level = "C"`, ["elif 可写多个。", "空列表、空字符串、None 都可用于条件判断。"], "条件 判断 if elif else"],
@@ -520,8 +517,7 @@
       ["pattern", "导入", "import", "导入模块、指定函数", "import x as y", `import os\nfrom pathlib import Path\nimport numpy as np`, ["from x import y 只导入指定对象。", "as 常用于缩短常用库名称。"], "导入 import from as"],
       ["pattern", "读写文件", "I/O", "读全文、逐行、写入", "read · write · lines", `with open("input.txt", encoding="utf-8") as f:\n    lines = f.readlines()\n\nwith open("out.txt", "w", encoding="utf-8") as f:\n    f.write("hello")`, ["w 会覆盖原文件。", "逐行处理适合大文件。"], "读写文件 read write lines"],
       ["pattern", "错误处理", "try", "捕获、兜底、最终执行", "except · finally", `try:\n    run()\nexcept RuntimeError as error:\n    print(error)\nfinally:\n    cleanup()`, ["finally 无论是否出错都会执行。", "as error 可拿到错误对象。"], "错误处理 try except finally"],
-      ["pattern", "调试打印", "debug", "查看变量、快速定位", "print · repr · breakpoint", `print("value =", value)\nprint(repr(text))\nbreakpoint()`, ["repr 能看清隐藏字符。", "breakpoint 可进入调试。"], "调试 打印 print repr breakpoint"],
-      ["pattern", "路径操作", "pathlib", "拼接、遍历、属性", "Path · / · glob", `from pathlib import Path\np = Path("project") / "assets" / "hero.png"\nprint(p.stem, p.suffix)\nfor f in Path(".").glob("*.py"):\n    print(f.name)`, ["用 / 拼接路径，不要用字符串拼接。", ".stem 是文件名不含后缀，.suffix 是后缀。", ".mkdir(parents=True, exist_ok=True) 安全创建目录。"], "路径 pathlib Path glob 文件名 后缀"]
+      ["pattern", "调试打印", "debug", "查看变量、快速定位", "print · repr · breakpoint", `print("value =", value)\nprint(repr(text))\nbreakpoint()`, ["repr 能看清隐藏字符。", "breakpoint 可进入调试。"], "调试 打印 print repr breakpoint"]
     ];
 
     const detailSections = {
@@ -871,36 +867,7 @@
           { title: "自动抛异常", code: `subprocess.run(["make"], check=True)`, explain: "check=True 时，命令失败会自动抛出 CalledProcessError。" }
         ]}
       ],
-      "HTTP请求": [
-        { title: "GET请求", items: [
-          { title: "基础GET", code: `resp = requests.get(url)\ndata = resp.json()`, explain: "获取数据用 GET，.json() 自动解析返回的 JSON。" },
-          { title: "带参数", code: `resp = requests.get(url, params={"page": 1})\nresp = requests.get(url, headers={"Authorization": "Bearer token"})`, explain: "params 会拼成 ?page=1，headers 传认证信息。" }
-        ]},
-        { title: "POST与错误处理", items: [
-          { title: "发送数据", code: `resp = requests.post(url, json={"name": "test"})`, explain: "json= 自动序列化字典并设置 Content-Type。" },
-          { title: "超时与状态码", code: `resp = requests.get(url, timeout=10)\nif resp.status_code == 200:\n    data = resp.json()`, explain: "timeout 防止永久阻塞；200=成功，404=不存在，500=服务器错误。" }
-        ]}
-      ],
-      "类型提示": [
-        { title: "基础注解", items: [
-          { title: "变量和函数", code: `name: str = "hello"\nage: int = 25\n\ndef add(a: int, b: int) -> int:\n    return a + b`, explain: "冒号后面是类型，-> 后面是返回值类型。" },
-          { title: "容器类型", code: `names: list[str] = ["a", "b"]\nscores: dict[str, int] = {"math": 90}`, explain: "list[str] 表示字符串列表，dict[str, int] 表示键是字符串值是整数的字典。" }
-        ]},
-        { title: "可选与联合", items: [
-          { title: "可能为None", code: `from typing import Optional\ndef find(name: str) -> Optional[str]:\n    ...`, explain: "Optional[str] 等于 str | None，表示可能返回 None。" },
-          { title: "多种类型", code: `def show(value: int | str) -> None:\n    print(value)`, explain: "Python 3.10+ 可用 | 表示联合类型。" }
-        ]}
-      ],
-      "命令行参数": [
-        { title: "基础用法", items: [
-          { title: "位置参数", code: `parser = argparse.ArgumentParser(description="工具说明")\nparser.add_argument("input", help="输入文件路径")`, explain: "位置参数没有 -- 前缀，必须提供。" },
-          { title: "可选参数", code: `parser.add_argument("--output", "-o", default="result.txt")\nparser.add_argument("--verbose", "-v", action="store_true")`, explain: "--output 可简写 -o；store_true 表示开关标志（有就是True）。" }
-        ]},
-        { title: "解析与使用", items: [
-          { title: "获取参数值", code: `args = parser.parse_args()\nprint(args.input)\nprint(args.output)`, explain: "parse_args() 返回对象，用 .属性名 访问每个参数。" },
-          { title: "指定类型", code: `parser.add_argument("--count", type=int, default=1)`, explain: "type=int 自动转换，输入不是数字会报错。" }
-        ]}
-      ],
+
       "日志": [
         { title: "基础配置", items: [
           { title: "快速开始", code: `import logging\nlogging.basicConfig(level=logging.DEBUG)\nlogging.info("开始处理")`, explain: "basicConfig 一次性配置格式和级别。level 决定最低输出哪个级别。" },
@@ -910,17 +877,6 @@
           { title: "何时用哪个级别", code: `logging.debug("变量值: %s", data)   # 开发调试\nlogging.info("任务完成")             # 正常流程\nlogging.warning("磁盘快满")          # 潜在问题\nlogging.error("连接失败: %s", err)   # 出错了`, explain: "调试时设 DEBUG 看全量；上线后设 WARNING 只看问题。" }
         ]}
       ],
-      "路径操作": [
-        { title: "创建与拼接", items: [
-          { title: "创建Path对象", code: `from pathlib import Path\np = Path("project/assets/hero.png")\ncwd = Path.cwd()`, explain: "Path() 创建路径对象，Path.cwd() 获取当前目录。" },
-          { title: "拼接路径", code: `base = Path("project")\nfull = base / "assets" / "textures"`, explain: "用 / 拼接，跨平台安全，不要用字符串 + 拼。" }
-        ]},
-        { title: "属性与遍历", items: [
-          { title: "文件属性", code: `p.name       # "hero.png"\np.stem       # "hero"\np.suffix     # ".png"\np.parent     # Path("project/assets")`, explain: "不用手动 split 文件名，属性直接拿。" },
-          { title: "遍历目录", code: `for f in Path(".").glob("*.py"):\n    print(f.name)\n\n# 递归搜索所有子目录\nfor f in Path(".").rglob("*.json"):\n    print(f)`, explain: "glob 只看当前目录，rglob 递归搜索所有层级。" },
-          { title: "常用操作", code: `p.exists()    # 是否存在\np.is_file()   # 是否是文件\np.mkdir(parents=True, exist_ok=True)  # 安全创建目录`, explain: "parents=True 自动创建中间目录，exist_ok=True 已存在不报错。" }
-        ]}
-      ]
     };
 
     cards.push(
@@ -1893,7 +1849,7 @@
     const pyKeywords = new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
     const pyBuiltins = new Set("print len range enumerate zip sorted list dict set tuple str int float bool sum min max open isinstance type next iter super round abs map filter any all input repr".split(" "));
     const pyToken = /("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*|@[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|==|!=|<=|>=|\*\*|\/\/|[+\-*/%=<>|&~:]+)/g;
-    const conceptOrder = ["数字", "布尔值", "空值", "字符串", "列表", "元组", "字典", "集合", "函数", "类", "模块", "环境", "路径", "文件", "数据文件", "JSON", "异常", "日期时间", "正则", "迭代器", "生成器", "装饰器", "类型标注", "命令行参数"];
+    const conceptOrder = ["数字", "布尔值", "空值", "字符串", "列表", "元组", "字典", "集合", "函数", "类", "模块", "环境", "路径", "文件", "数据文件", "JSON", "异常", "日期时间", "正则", "子进程", "日志", "迭代器", "生成器", "装饰器", "类型标注", "命令行参数"];
     const patternOrder = ["条件判断", "遍历", "推导式", "切片", "解包", "成员判断", "类型转换", "格式化", "排序", "去重", "嵌套访问", "合并更新", "复制拷贝", "计数统计", "分组", "函数调用", "函数式", "导入", "上下文", "读写文件", "错误处理", "调试打印", "HTTP请求", "测试断言"];
     const orderMap = new Map([...conceptOrder, ...patternOrder].map((name, index) => [name, index]));
     cards.sort((a, b) => {
@@ -1924,6 +1880,8 @@
       "生成器": "生成器不会立刻生成全部数据，调试时可用 list(gen) 查看，但这会消耗它。",
       "装饰器": "装饰器会替换原函数；自己写装饰器时建议用 functools.wraps。",
       "类型标注": "类型标注不等于运行时类型检查，传错类型通常不会自动报错。",
+      "子进程": "subprocess.run 传入字符串而非列表时行为可能和预期不同，推荐用列表形式传命令和参数。",
+      "日志": "logging.basicConfig 只能调用一次生效；第二次调用不会覆盖之前的配置。",
       "命令行参数": "argparse 读入的参数默认是字符串，需要数字时写 type=int。",
       "遍历": "遍历列表时不要一边遍历一边删除元素，容易跳项；可遍历副本或新建结果列表。",
       "条件判断": "判断 None 用 is；判断空容器可直接 if items。",
